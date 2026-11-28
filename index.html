@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выбор проекта</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314141a'/%3E%3Cpath d='M18 44V20h8l6 12 6-12h8v24h-7V31l-7 13-7-13v13z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0b0b10;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 48px 24px;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(67, 132, 208, .28), transparent 42%),
+      radial-gradient(circle at 82% 28%, rgba(145, 71, 255, .30), transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(67, 132, 208, .12), transparent 50%);
+    filter: blur(10px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 1040px; }
+  header { text-align: center; margin-bottom: 44px; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #9b9ba8;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04);
+    padding: 7px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: #5fd38d; box-shadow: 0 0 10px #5fd38d; }
+  h1 {
+    font-size: clamp(30px, 4.4vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  h1 span { background: linear-gradient(90deg, #7fb4ed, #c4a0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p.sub { color: #a6a6b3; font-size: 16px; max-width: 560px; margin: 0 auto; line-height: 1.55; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 22px;
+    padding: 30px;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255,255,255,.09);
+    background: linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+    overflow: hidden;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: auto -30% -55% -30%;
+    height: 240px;
+    border-radius: 50%;
+    opacity: .5;
+    filter: blur(52px);
+    transition: opacity .25s ease;
+  }
+  .card.funpay::after { background: #4384d0; }
+  .card.twitch::after { background: #9147ff; }
+  .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,.2); }
+  .card:hover::after { opacity: .85; }
+  .card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .logo-box {
+    width: 58px; height: 58px;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.1);
+  }
+  .logo-box img { width: 34px; height: 34px; display: block; }
+  .logo-box svg { width: 34px; height: 34px; display: block; }
+  .tag {
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #b9b9c6;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px;
+    padding: 5px 10px;
+  }
+  .card h2 { font-size: 26px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
+  .card p { color: #a9a9b6; font-size: 14.5px; line-height: 1.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { font-size: 12px; color: #d4d4de; background: rgba(255,255,255,.07); border-radius: 8px; padding: 5px 9px; }
+  .go { margin-top: auto; padding-top: 26px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+  .card.funpay .go { color: #8dbbec; }
+  .card.twitch .go { color: #c4a0ff; }
+  .go svg { transition: transform .25s ease; }
+  .card:hover .go svg { transform: translateX(5px); }
+
+  footer { margin-top: 40px; text-align: center; color: #6f6f7d; font-size: 12.5px; line-height: 1.6; }
+
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    body { padding: 36px 18px; }
+    header { margin-bottom: 32px; }
+    .card { min-height: 0; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker"><i></i> Демо-проекты</div>
+      <h1>Выберите <span>сайт</span></h1>
+      <p class="sub">Две интерактивные копии популярных платформ. Всё работает в браузере — без установки и регистрации.</p>
+    </header>
+
+    <main class="cards">
+      <a class="card funpay" href="funpay/">
+        <div class="card-top">
+          <span class="logo-box">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <rect width="40" height="40" rx="10" fill="#4384d0"/>
+              <path d="M12 29V11h9.2c4.4 0 7.2 2.6 7.2 6.4 0 3.9-2.8 6.5-7.2 6.5h-4.1V29H12zm5.1-9.1h3.7c1.6 0 2.5-.9 2.5-2.4s-.9-2.4-2.5-2.4h-3.7v4.8z" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="tag">Маркетплейс</span>
+        </div>
+        <h2>FunPay</h2>
+        <p>Биржа игровых ценностей: реальные лоты, продавцы, оформление заказа, чат с продавцом и автоматическая выдача товара.</p>
+        <div class="chips">
+          <span class="chip">2 600+ лотов</span>
+          <span class="chip">67 продавцов</span>
+          <span class="chip">Поддержка</span>
+        </div>
+        <span class="go">Открыть FunPay
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+
+      <a class="card twitch" href="twitch/">
+        <div class="card-top">
+          <span class="logo-box">
+            <svg viewBox="0 0 2400 2800" aria-hidden="true">
+              <path fill="#9147ff" d="M500 0L0 500v1800h600v500l500-500h400l900-900V0H500zm1700 1300l-400 400h-400l-350 350v-350H600V200h1600v1100z"/>
+              <path fill="#9147ff" d="M1100 800h200v600h-200zm600 0h200v600h-200z"/>
+            </svg>
+          </span>
+          <span class="tag">Стриминг</span>
+        </div>
+        <h2>Twitch</h2>
+        <p>Просмотр трансляций, живой чат канала, эмоуты, роли и модерация. Оформление и поведение — как у знакомого стримингового сервиса.</p>
+        <div class="chips">
+          <span class="chip">Плеер</span>
+          <span class="chip">Чат</span>
+          <span class="chip">Модерация</span>
+        </div>
+        <span class="go">Открыть Twitch
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </main>
+
+    <footer>Демонстрационные проекты · данные и оформление принадлежат их правообладателям</footer>
+  </div>
+</body>
+</html>

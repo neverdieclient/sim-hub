@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>FunPay — биржа игровых ценностей</title>
+<meta name="description" content="На FunPay вы можете купить игровую валюту, аккаунты, предметы, скины и услуги буста.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/logo-funpay.svg">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<div class="wrapper">
+  <header id="header" class="navbar">
+    <div class="container">
+      <a href="#/" class="brand" id="brand" aria-label="FunPay">
+        <img src="assets/logo-funpay.svg" alt="FunPay">
+      </a>
+      <form class="topsearch" id="topSearch" autocomplete="off">
+        <input type="text" id="topSearchInput" placeholder="Поиск по 924 играм" role="searchbox">
+        <button type="submit" aria-label="Найти">
+          <svg viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <nav class="topnav">
+        <div class="nav-item dropdown" id="helpMenu">
+          <a href="#/" class="nav-link" data-dd="help">Помощь <span class="caret"></span></a>
+        </div>
+        <a href="#/purchases" class="nav-link" data-nav="purchases">Покупки <span class="badge-count" id="purchasesBadge">1</span></a>
+        <a href="#/sales" class="nav-link" data-nav="sales">Продажи</a>
+        <a href="#/messages" class="nav-link" data-nav="messages">Сообщения <span class="badge-count hidden" id="msgBadge">0</span></a>
+        <a href="#/finance" class="nav-link" data-nav="finance">Финансы</a>
+        <div class="nav-item dropdown" id="userMenu">
+          <a href="#/" class="nav-link user-link" data-dd="user">
+            <span class="avatar avatar-24" id="topAvatar">B</span>
+            <span class="caret"></span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section id="content-body">
+    <div id="content"></div>
+  </section>
+
+  <footer id="footer">
+    <div class="container foot-inner">
+      <div class="foot-copy">© 2026 FunPay. Все права защищены.</div>
+      <div class="foot-links">
+        <a href="#/support">Поддержка</a>
+        <a href="#/admin">Админ-панель</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="modal hidden" id="modal"><div class="modal-card" id="modalCard"></div></div>
+<script src="realdata.js?v=2"></script>
+<script src="app.js?v=9"></script>
+</body>
+</html>
