@@ -89,6 +89,7 @@
   .card.twitch::after { background: #9147ff; }
   .card.steam::after { background: #66c0f4; }
   .card.roblox::after { background: #e8e9ee; }
+.card.zyx::after { background: linear-gradient(90deg,#8b7cff,#57d8ff); }
   .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,.2); }
   .card:hover::after { opacity: .85; }
   .card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -121,6 +122,7 @@
   .card.twitch .go { color: #c4a0ff; }
   .card.steam .go { color: #8fd3ff; }
   .card.roblox .go { color: #fff; }
+.card.zyx .go { color: #b9b2ff; }
   .go svg { transition: transform .25s ease; }
   .card:hover .go svg { transform: translateX(5px); }
 
@@ -202,6 +204,25 @@
           <span class="chip">Инвентарь</span>
         </div>
         <span class="go">Открыть Steam
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+
+      <a class="card zyx" href="zyx/">
+        <div class="card-top">
+          <span class="logo-box" style="background:linear-gradient(135deg,#8b7cff,#57d8ff)">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0b0b10"/><path d="M16 16h16L18 32h14" stroke="#cfd4ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="tag">AI</span>
+        </div>
+        <h2>ZYX</h2>
+        <p>Пять моделей для текста, кода и дизайна: от быстрой 1.1 до флагманской 2.3. Чат, лимиты, тарифы, админка и приложение ZYX Code для ПК.</p>
+        <div class="chips">
+          <span class="chip">5 моделей</span>
+          <span class="chip">Чат</span>
+          <span class="chip">ZYX Code</span>
+        </div>
+        <span class="go">Открыть ZYX
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
       </a>
