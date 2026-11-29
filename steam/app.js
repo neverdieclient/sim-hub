@@ -84,7 +84,7 @@
   /* ---------------- header ---------------- */
   function syncChrome() {
     const av = $("#accAvatar");
-    if (av && !av.src) av.src = PROFILE.avatar || "";
+    if (av && !av.getAttribute("src") && PROFILE.avatar) av.src = PROFILE.avatar;
     const n = $("#accName");
     if (n) n.textContent = S.name;
     const tab = $("#tabUser");
