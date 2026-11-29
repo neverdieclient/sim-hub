@@ -5,7 +5,9 @@
   const D = window.STEAM_DATA || { profile: {}, games: [], library: [], friends: [], knife: null };
   const GAMES = new Map((D.games || []).map((g) => [g.appid, g]));
   const LIB = new Map((D.library || []).map((l) => [l.appid, l]));
-  const FRIENDS = (D.friends || []).filter((f) => f.steamid !== "76561198965358965");
+  const FRIENDS_ALL = D.friends || [];
+  const SELF_ACCOUNT = PROFILE.steamid ? String(BigInt(PROFILE.steamid) - 76561197960265728n) : "";
+  const FRIENDS = FRIENDS_ALL.filter((f) => f.steamid !== PROFILE.steamid && f.steamid !== SELF_ACCOUNT);
   const KNIFE = D.knife;
   const PROFILE = D.profile || {};
 
@@ -96,9 +98,13 @@
     });
     const addr = $("#address");
     if (addr) {
-      if (h.startsWith("#/app/")) addr.textContent = "store.steampowered.com/app/" + (h.split("/")[2] || "") + "/";
+      if (h.startsWith("#/app/")) addr.textContent = "store.steampowered.com/app/" + (h.split("/")[2] || "").split("?")[0] + "/";
       else if (h.startsWith("#/cart")) addr.textContent = "store.steampowered.com/cart/";
       else if (h.startsWith("#/wishlist")) addr.textContent = "store.steampowered.com/wishlist/";
+      else if (h.startsWith("#/search")) addr.textContent = "store.steampowered.com/search/" + (h.split("?")[1] ? "?" + h.split("?")[1] : "");
+      else if (h.startsWith("#/specials")) addr.textContent = "store.steampowered.com/specials/";
+      else if (h.startsWith("#/free")) addr.textContent = "store.steampowered.com/genre/Free%20to%20Play/";
+      else if (h.startsWith("#/new")) addr.textContent = "store.steampowered.com/explore/new/";
       else if (h.startsWith("#/inventory")) addr.textContent = "steamcommunity.com/profiles/" + PROFILE.steamid + "/inventory/";
       else if (h.startsWith("#/profile")) addr.textContent = "steamcommunity.com/profiles/" + PROFILE.steamid + "/";
       else if (h.startsWith("#/library")) addr.textContent = "steam://open/library";
