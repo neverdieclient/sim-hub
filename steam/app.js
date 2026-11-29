@@ -6,10 +6,10 @@
   const GAMES = new Map((D.games || []).map((g) => [g.appid, g]));
   const LIB = new Map((D.library || []).map((l) => [l.appid, l]));
   const FRIENDS_ALL = D.friends || [];
+  const PROFILE = D.profile || {};
   const SELF_ACCOUNT = PROFILE.steamid ? String(BigInt(PROFILE.steamid) - 76561197960265728n) : "";
   const FRIENDS = FRIENDS_ALL.filter((f) => f.steamid !== PROFILE.steamid && f.steamid !== SELF_ACCOUNT);
   const KNIFE = D.knife;
-  const PROFILE = D.profile || {};
 
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -483,7 +483,7 @@
             </nav>
             <div class="side-head">Друзья <span>${FRIENDS.length}</span></div>
             <div class="side-friends">
-              ${FRIENDS.map((f) => `<div class="friend-row"><img src="${esc(f.avatar)}" alt="" loading="lazy"><span class="nm">${esc(f.name)}</span></div>`).join("")}
+              ${FRIENDS.map((f) => `<div class="friend-row"><img src="${esc(f.avatar || "assets/avatar-default.jpg")}" alt="" loading="lazy"><span class="nm">${esc(f.name)}</span></div>`).join("")}
             </div>
           </aside>
         </div>
