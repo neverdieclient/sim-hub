@@ -59,7 +59,7 @@
   h1 span { background: linear-gradient(90deg, #7fb4ed, #c4a0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   p.sub { color: #a6a6b3; font-size: 16px; max-width: 560px; margin: 0 auto; line-height: 1.55; }
 
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .card {
     position: relative;
     display: block;
@@ -88,6 +88,7 @@
   .card.funpay::after { background: #4384d0; }
   .card.twitch::after { background: #9147ff; }
   .card.steam::after { background: #66c0f4; }
+  .card.roblox::after { background: #e8e9ee; }
   .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,.2); }
   .card:hover::after { opacity: .85; }
   .card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -119,6 +120,7 @@
   .card.funpay .go { color: #8dbbec; }
   .card.twitch .go { color: #c4a0ff; }
   .card.steam .go { color: #8fd3ff; }
+  .card.roblox .go { color: #fff; }
   .go svg { transition: transform .25s ease; }
   .card:hover .go svg { transform: translateX(5px); }
 
@@ -137,7 +139,7 @@
     <header>
       <div class="kicker"><i></i> Демо-проекты</div>
       <h1>Выберите <span>сайт</span></h1>
-      <p class="sub">Три интерактивные копии популярных платформ. Всё работает в браузере — без установки и регистрации.</p>
+      <p class="sub">Четыре интерактивные копии популярных платформ. Всё работает в браузере — без установки и регистрации.</p>
     </header>
 
     <main class="cards">

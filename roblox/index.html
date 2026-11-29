@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox — играйте онлайн</title>
+<meta name="description" content="Roblox — миллионы бесплатных игр, аватары, каталог предметов и Robux.">
+<link rel="icon" type="image/svg+xml" href="assets/roblox-r.svg">
+<link rel="preload" href="assets/fonts/BuilderSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/BuilderSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn burger" id="burger" aria-label="Меню"></button>
+      <a class="brand" href="#/home" aria-label="Roblox">
+        <img class="brand-mark" src="assets/roblox-r.svg" alt="">
+        <img class="brand-word" src="assets/roblox-wordmark.svg" alt="Roblox">
+      </a>
+    </div>
+
+    <form class="searchbox" id="search-form" role="search" autocomplete="off">
+      <span class="search-ico" id="search-ico"></span>
+      <input id="search-input" type="search" placeholder="Поиск игр, предметов и людей" aria-label="Поиск">
+      <button type="submit" class="search-submit" aria-label="Найти"></button>
+      <div class="search-pop" id="search-pop" hidden></div>
+    </form>
+
+    <div class="topbar-right">
+      <a class="robux-pill" href="#/robux" id="robux-pill" title="Купить Robux">
+        <span class="r-icon" id="r-icon-top"></span>
+        <span id="robux-balance">2 500</span>
+      </a>
+      <button class="icon-btn" id="theme-btn" title="Сменить тему" aria-label="Сменить тему"></button>
+      <button class="icon-btn" id="bell-btn" title="Уведомления" aria-label="Уведомления">
+        <span class="bell-dot" hidden></span>
+      </button>
+      <button class="avatar-btn" id="avatar-btn" aria-label="Аккаунт">
+        <img id="top-avatar" src="" alt="">
+      </button>
+      <div class="menu-pop" id="account-menu" hidden></div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="search-overlay" class="overlay" hidden></div>
+
+<script src="data.js"></script>
+<script src="assets/three.min.js"></script>
+<script src="world.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
