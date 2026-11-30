@@ -137,6 +137,7 @@
     flag: "M5 21V4M5 4h12l-2 5 2 5H5",
     gauge: "M12 14l4-4M4 18a9 9 0 1 1 16 0",
     file: "M6 3h8l4 4v14H6zM14 3v5h4",
+    image: "M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17M9 9.5h.01",
     eye: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
   };
   function icon(name, cls = "") {
@@ -147,6 +148,7 @@
   /* ---------- state ---------- */
   let S = null;
   let busy = false;
+  let pendingImage = null;
 
   function defaultState() {
     return {
@@ -349,6 +351,14 @@
     el.title = up ? "Локальная модель запущена" : "Локальная модель не запущена";
   }
 
+  function updateAttachPreview() {
+    const box = $("#attach-preview");
+    if (!box) return;
+    if (!pendingImage) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = `<span class="attach-chip"><img src="${pendingImage.dataUrl}" alt=""><span>${h(pendingImage.name || "скриншот")}</span><button class="iconbtn" data-act="attach-remove" title="Убрать">${icon("x")}</button></span>`;
+  }
+
   function chatBody(model, messages, depth, level) {
     const body = { model: model.id, messages, temperature: 0.7, max_tokens: Math.round(220 * depth) };
     if (level && level !== "auto") body.reasoning_effort = level;
@@ -358,7 +368,9 @@
   async function generate(prompt, chat, model, level) {
     const rl = REASONING[level] || REASONING.auto;
     const depth = rl.mult;
-    const SYSTEM = "Ты ZYX — полезный ассистент. Отвечай на русском языке, кратко и по делу.";
+    const SYSTEM = /Текст со скриншота:/.test(prompt)
+      ? "Ты ZYX. Помогаешь разобраться с ошибками и кодом. Отвечай на русском, по шагам."
+      : "Ты ZYX — полезный ассистент. Отвечай на русском языке, кратко и по делу.";
     const history = chat.messages.slice(-10).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.text }));
     window.__zyxDemo = false;
     if (await localAlive()) {
@@ -824,10 +836,13 @@
 
         <div class="composer-wrap">
           <div class="composer">
+            <div class="attach-preview" id="attach-preview" hidden></div>
             <textarea id="prompt" rows="1" placeholder="Спросите ZYX…" aria-label="Сообщение"></textarea>
+            <input type="file" id="img-file" accept="image/*" hidden>
             <div class="composer-bar">
               <div class="left">
                 <button class="iconbtn" data-act="model-menu" title="Модель">${icon("cpu")}</button>
+                <button class="iconbtn" data-act="attach" title="Прикрепить скриншот">${icon("image")}</button>
                 <button class="iconbtn" data-act="new-chat" title="Новый чат">${icon("plus")}</button>
               </div>
               <div class="right">
@@ -856,11 +871,13 @@
   function messageHTML(m) {
     const mdl = m.modelId ? modelById(m.modelId) : null;
     const isUser = m.role === "user";
+    const shown = m.display != null ? m.display : m.text;
     return `<div class="msg ${isUser ? "user" : "ai"}" data-msg="${m.ts}">
       <div class="who">${isUser ? "Я" : "Z"}</div>
       <div class="body">
         <div class="meta"><b style="color:var(--text);font-weight:600">${isUser ? "Вы" : mdl ? h(mdl.name) : "ZYX"}</b>${!isUser && m.demo ? `<span class="demo-badge">демо</span>` : ""}<span>${fmtTime(m.ts)}</span></div>
-        <div class="content">${renderMD(m.text)}</div>
+        ${m.img ? `<img class="msg-img" src="${m.img}" alt="Скриншот">` : ""}
+        <div class="content">${renderMD(shown)}</div>
         ${isUser ? "" : `<div class="msg-actions"><button class="iconbtn" data-act="copy-msg" data-ts="${m.ts}" title="Копировать">${icon("copy")}</button><button class="iconbtn" data-act="regen" data-ts="${m.ts}" title="Ещё раз">${icon("refresh")}</button><button class="iconbtn ${m.rating === 1 ? "rated" : ""}" data-act="rate-msg" data-ts="${m.ts}" data-v="1" title="Хороший ответ">${icon("up")}</button><button class="iconbtn ${m.rating === -1 ? "rated bad" : ""}" data-act="rate-msg" data-ts="${m.ts}" data-v="-1" title="Плохой ответ">${icon("down")}</button></div>`}
       </div>
     </div>`;
@@ -893,30 +910,71 @@
     }
     const side = $("#side");
     if (side) side.classList.remove("open");
+    const imgInput = $("#img-file");
+    if (imgInput && !imgInput.dataset.bound) {
+      imgInput.dataset.bound = "1";
+      imgInput.addEventListener("change", () => {
+        const f = imgInput.files && imgInput.files[0];
+        imgInput.value = "";
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { toast("Это не изображение", "err"); return; }
+        if (f.size > 8 * 1024 * 1024) { toast("Скриншот больше 8 МБ", "err"); return; }
+        const rd = new FileReader();
+        rd.onload = () => { pendingImage = { dataUrl: String(rd.result), name: f.name }; updateAttachPreview(); };
+        rd.readAsDataURL(f);
+      });
+    }
+    updateAttachPreview();
     refreshModelStatus();
   }
 
   /* ---------- send / limits ---------- */
   function sendMessage(textOverride) {
-    try {
-      return sendMessageCore(textOverride);
-    } catch (e) {
-      busy = false;
-      const btn = $("#send-btn");
-      if (btn) btn.disabled = false;
-      console.error(e);
-      toast("Ошибка интерфейса: " + e.message, "err");
-    }
+    Promise.resolve()
+      .then(() => sendMessageCore(textOverride))
+      .catch((e) => {
+        busy = false;
+        const btn = $("#send-btn");
+        if (btn) btn.disabled = false;
+        console.error(e);
+        toast("Ошибка интерфейса: " + e.message, "err");
+      });
   }
 
-  function sendMessageCore(textOverride) {
+  async function sendMessageCore(textOverride) {
     if (busy) return;
     const u = me();
     if (!u) return;
     const ta = $("#prompt");
-    const text = String(textOverride != null ? textOverride : (ta ? ta.value : "")).trim();
-    if (!text) return;
+    let text = String(textOverride != null ? textOverride : (ta ? ta.value : "")).trim();
+    const attached = pendingImage;
+    if (attached && !text) text = "Прочитай скриншот и объясни, что на нём.";
+    if (!text && !attached) return;
+    const shownText = text;
     if (text.length > 8000) { toast("Сообщение слишком длинное (максимум 8 000 символов).", "err"); return; }
+    let ocrText = "";
+    if (attached) {
+      if (!(await localAlive())) {
+        toast("Чтение скриншотов работает через локальную модель: запусти ZYX Code.bat", "err");
+        return;
+      }
+      try {
+        const r = await fetch(LOCAL + "/api/ocr", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ image: attached.dataUrl })
+        });
+        if (r.ok) {
+          const j = await r.json();
+          ocrText = (j.text || "").trim();
+        }
+      } catch (e) { localUp = false; }
+      if (!ocrText) {
+        toast("Не удалось прочитать изображение. Попробуй скриншот покрупнее.", "err");
+      } else {
+        text = "Текст со скриншота:\n" + ocrText + "\n\nВопрос: " + text;
+      }
+    }
     let chat = activeChat(u);
     if (!chat) {
       chat = { id: uid(), userId: u.id, title: text.slice(0, 42), modelId: S.settings.defaultModel, createdAt: now(), updatedAt: now(), messages: [] };
@@ -950,7 +1008,8 @@
     }
     if (ta) { ta.value = ""; ta.style.height = "auto"; }
 
-    chat.messages.push({ role: "user", text, ts: now(), tokens: tokensOf(text) });
+    chat.messages.push({ role: "user", text, display: shownText === "Прочитай скриншот и объясни, что на нём." ? "" : shownText, img: attached ? attached.dataUrl : "", ts: now(), tokens: tokensOf(text) });
+    if (attached) { pendingImage = null; updateAttachPreview(); }
     chat.updatedAt = now();
     if (!chat.title || chat.title === "Новый чат") chat.title = text.slice(0, 42);
     u.usage.push({ t: now(), model: model.id, tokens: tokensOf(text) });
@@ -1332,6 +1391,8 @@
       case "open-chat": u.activeChat = el.dataset.id; save(); location.hash = "#/app"; render(); break;
       case "send": sendMessage(); break;
       case "suggest": sendMessage(el.dataset.text); break;
+      case "attach": { const inp = $("#img-file"); if (inp) inp.click(); break; }
+      case "attach-remove": pendingImage = null; updateAttachPreview(); break;
       case "model-menu": openModelMenu(); break;
       case "reason-menu": openReasonMenu(); break;
       case "reason-locked": toast("This level needs a stronger model", "err"); break;

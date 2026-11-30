@@ -34,6 +34,28 @@
     ["turbo", "1"], ["subgifter", "1"], ["bits", "100"],
   ];
   const PARTNER_BADGE_URL = "https://static-cdn.jtvnw.net/badges/v1/d12a2e27-16f6-41d0-ab77-b780518f00a3/1";
+  // Эмодзи сабскрайбера, который поставил стример канала.
+  // Именно он показывается вместо стандартной звезды Twitch.
+  const SUB_EMOJI = {
+    bratishkinoff: "🐷", morphe_ya: "🐺", sasavot: "👾", drakeoffc: "💎",
+    mokrivskiy192: "🦍", leva2k: "⚡", imdankar: "🎯", frametamer666: "🖤",
+    nonamelikethis: "🍀", avemi11: "🌙", lota: "🦊", stintik: "🐼",
+    clean_killl: "🔪", "5opka": "🥔", v0kky: "🔥", busters: "🦖",
+    mellstroy: "💸", gusev: "🐻", timofey: "🎧", sova: "🦉",
+    yayoyohime: "🌸", kekc: "😹", shadowkekw: "👻", dianarice: "🍚",
+    boOorld: "🐱"
+  };
+  const SUB_EMOJI_POOL = ["🐱", "🦊", "🐼", "🐸", "🐧", "🦄", "🐙", "🐝", "🦖", "🐳", "🌙", "🔥", "🍀", "🎮", "👾", "🍕", "🍩", "☕", "🎧", "⚡", "🌊", "🍁", "🪐", "🐰"];
+  function subEmoji(channel) {
+    const ch = cleanChannel(channel || state.channel || "");
+    if (ch && SUB_EMOJI[ch]) return SUB_EMOJI[ch];
+    if (!ch) return "★";
+    return SUB_EMOJI_POOL[hashStr(ch) % SUB_EMOJI_POOL.length];
+  }
+  function subEmojiHtml(channel) {
+    const ch = channel || state.channel || "";
+    return `<span class="badge-sub-emoji" title="Сабскрайбер ${esc(ch)}">${subEmoji(ch)}</span>`;
+  }
   const VERIFIED_SVG =
     '<svg class="verified" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#9147ff"/><path d="M5.6 10.3l2.9 2.9 5.9-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const QICONS = {
@@ -352,12 +374,14 @@
   }
 
   function badgeHtml(set, ver) {
+    if (set === "subscriber") return subEmojiHtml();
     const b = badgeFor(set, ver);
     if (!b || !b.url) return "";
     return `<img class="badge" src="${esc(b.url)}" alt="${esc(b.title)}" title="${esc(b.title)}">`;
   }
 
   function previewBadgeHtml(set, ver, label) {
+    if (set === "subscriber") return subEmojiHtml();
     const b = badgeFor(set, ver);
     if (b && b.url) return `<img class="badge" src="${esc(b.url)}" alt="${esc(b.title)}" title="${esc(b.title)}">`;
     if (set === "partner") return `<img class="badge" src="${PARTNER_BADGE_URL}" alt="Партнёр" title="Партнёр">`;
@@ -472,6 +496,14 @@
     if (state.me.roles.leadmod) out.splice(1, 0, { set: "lead_moderator", ver: "1" });
     return out;
   }
+  // Бейджи для моих сообщений: роли + сабскрайбер текущего канала (с его эмодзи)
+  function myBadges() {
+    const out = roleBadges();
+    if (state.channel && state.subscribed.has(state.channel) && !out.some((b) => b.set === "subscriber")) {
+      out.push({ set: "subscriber", ver: "1" });
+    }
+    return out;
+  }
 
   function syncMeUI() {
     const name = state.me.name || "boOorld";
@@ -481,7 +513,7 @@
     avatarEl(el.meAvatar, name, state.me.avatar, state.me.color);
     avatarEl(el.rpAvatar, name, state.me.avatar, state.me.color);
     avatarEl(el.topAvatar, name, state.me.avatar, state.me.color);
-    const badges = roleBadges().map((b) => previewBadgeHtml(b.set, b.ver, b.set)).join("");
+    const badges = myBadges().map((b) => previewBadgeHtml(b.set, b.ver, b.set)).join("");
     // Партнёрам показываем значок партнёра, а не галочку
     const check = state.me.roles.verified && !state.me.roles.partner ? VERIFIED_SVG : "";
     el.meBadges.innerHTML = badges + check;
@@ -800,9 +832,10 @@
     const node = document.createElement("div");
     node.className = "msg-notice" + (kind ? " " + kind : "");
     node.dataset.login = login || "";
-    const b = (badges || []).map((x) => badgeHtml(x.set, x.ver)).join("");
+    const b = (badges || []).filter(function (x) { return x.set !== "subscriber"; }).map((x) => badgeHtml(x.set, x.ver)).join("");
+    const mark = kind === "sub" ? `<span class="sub-emoji">${subEmoji()}</span>` : `<span class="star">★</span>`;
     node.innerHTML =
-      `<span class="star">★</span><span>${b}` +
+      `${mark}<span>${b}` +
       `<b style="color:${esc(color || "#efeff1")}">${esc(name)}</b> ${esc(text)}</span>`;
     pushNode(node);
   }
@@ -860,12 +893,12 @@
 
     let body = "";
     let kind = "";
-    if (id === "sub") body = "оформил подписку на канал!";
+    if (id === "sub") { body = "оформил подписку на канал!"; kind = "sub"; }
     else if (id === "resub") {
       body = `продлил подписку на ${months} мес.` + (streak && streak !== "0" ? ` — серия ${streak} мес.` : "");
       kind = "sub";
-    } else if (id === "subgift") body = `подарил подписку игроку ${recipient}!`;
-    else if (id === "submysterygift") body = `подарил ${massCount} подписок сообществу!`;
+    } else if (id === "subgift") { body = `подарил подписку игроку ${recipient}!`; kind = "sub"; }
+    else if (id === "submysterygift") { body = `подарил ${massCount} подписок сообществу!`; kind = "sub"; }
     else if (id === "raid") {
       body = `рейдит канал с ${viewers} зрителями!`;
       kind = "raid";
@@ -1324,6 +1357,7 @@
 
     state.channel = ch;
     syncSubBtn();
+    syncMeUI();
     state.roomId = null;
     state.channelBadges = {};
     state.bans.clear();
@@ -1909,7 +1943,7 @@
         login: state.me.login,
         name: state.me.name,
         color: state.me.color,
-        badges: roleBadges(),
+        badges: myBadges(),
         verified: !!state.me.roles.verified && !state.me.roles.partner,
         crown: !!state.me.roles.leadmod,
         text: text.slice(0, 500),
@@ -2036,10 +2070,20 @@
         toast("Подписка отменена");
       } else {
         state.subscribed.add(ch);
-        toast("Ты подписан на " + ch);
+        const e = subEmoji(ch);
+        toast(`Ты подписан на ${ch} · ${e}`);
+        noticeMsg({
+          name: state.me.name,
+          login: state.me.login,
+          color: state.me.color,
+          badges: myBadges(),
+          text: `оформил подписку на канал! Эмодзи сабскрайбера — ${e}`,
+          kind: "sub",
+        });
       }
       saveSubs();
       syncSubBtn();
+      syncMeUI();
     });
     el.shareBtn && el.shareBtn.addEventListener("click", share);
     el.heartBtn.addEventListener("click", () => {
