@@ -60,7 +60,7 @@ window.VKViews = (function () {
     } else if (p.grad) {
       img = '<div class="post-photo" style="' + V.coverStyle(p.grad) + '" data-act="photo" data-id="' + p.id + '"><span class="em">' + (p.emoji || "🖼️") + "</span></div>";
     }
-    var nCom = (p.comments || []).length || p.genN || 0;
+    var nCom = p.commentsCount || p.genN || (p.comments || []).length;
     return '<article class="post" data-post="' + p.id + '">' +
       (isPinned ? '<div class="pinned-label">' + V.icon("pin") + "Закреплённая запись</div>" : "") +
       '<div class="post-h">' + a.avatar +

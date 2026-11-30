@@ -1,4 +1,4 @@
-/* ВКонтакте — вход, события, живая лента. */
+﻿/* ВКонтакте — вход, события, живая лента. */
 (function () {
   "use strict";
   var V = window.VK, D = V.D;
@@ -323,32 +323,32 @@
     return h >>> 0;
   }
 
-  function genCount(pid, realCount) {
+  function genCount(pid, realCount, views) {
     var seed = hashCode(String(pid));
     seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
-    var n = 3 + Math.floor(seed / 4294967296 * 4);
-    if (realCount > 0) n += Math.min(24, Math.round(Math.log(realCount + 1) / Math.LN10 * 10));
+    var r = seed / 4294967296;
+    var n = 38 + Math.floor(r * 34);
+    if (views > 0) n += Math.min(30, Math.round(Math.log(views + 1) / Math.LN10 * 5));
+    if (realCount > 0) n += Math.min(16, Math.round(Math.log(realCount + 1) / Math.LN10 * 8));
     return n;
   }
 
-  function genComments(pid, ts, realCount) {
-    var seed = hashCode(String(pid));
+  function genComments(pid, ts, count, start) {
+    var seed = hashCode(String(pid) + ":" + (start || 0));
     function rnd() {
       seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
       return seed / 4294967296;
     }
     var authors = V.db.users.filter(function (u) { return u.id !== D.meId; });
     var cpool = D.commentPool || ["Класс!"];
-    if (!authors.length) return [];
-    var n = 3 + Math.floor(rnd() * 4);
-    if (realCount > 0) n += Math.min(24, Math.round(Math.log(realCount + 1) / Math.LN10 * 10));
+    if (!authors.length || count <= 0) return [];
     var out = [];
-    for (var i = 0; i < n; i++) {
+    for (var i = 0; i < count; i++) {
       var u = authors[Math.floor(rnd() * authors.length)];
       out.push({
-        id: hashCode(pid + "_" + i) % 100000000,
+        id: (hashCode(pid + "_" + (start || 0) + "_" + i) % 900000000) + 1,
         author: u.id,
-        ts: (ts || Date.now()) + (i + 1) * (60000 + Math.floor(rnd() * 900000)),
+        ts: (ts || Date.now()) + ((start || 0) + i + 1) * (60000 + Math.floor(rnd() * 900000)),
         text: cpool[Math.floor(rnd() * cpool.length)]
       });
     }
@@ -358,8 +358,8 @@
   function fillComments(p) {
     if (!p || !p.genN) return p;
     if ((p.comments || []).length < p.genN) {
-      var extra = genComments(p.id, p.ts, p.realCount || 0);
-      p.comments = extra.concat(p.comments || []);
+      var extra = genComments(p.id, p.ts, p.genN - p.comments.length, p.comments.length);
+      p.comments = (p.comments || []).concat(extra);
       p.commentsCount = p.comments.length;
     }
     return p;
@@ -387,11 +387,9 @@
     if (real) real.forEach(function (c) { p.comments.push(c); });
     var lc = liveCommentMap[p.id];
     if (lc) lc.forEach(function (c) { p.comments.push(c); });
-    if (!real) {
-      p.realCount = x.m || 0;
-      p.genN = genCount(p.id, p.realCount);
-    }
-    p.commentsCount = p.genN || p.comments.length;
+    p.realCount = x.m || 0;
+    p.genN = Math.max(p.comments.length, genCount(p.id, p.realCount, p.views));
+    p.commentsCount = p.genN;
     return p;
   }
 
@@ -450,10 +448,11 @@
       if (p.realDone) return;
       var real = cmtData[p.id];
       if (real && real.length) {
-        p.comments = real.slice();
+        p.comments = real.slice().concat(liveCommentMap[p.id] || []);
         p.realDone = true;
-        p.genN = 0;
-        p.commentsCount = p.comments.length;
+        p.realCount = p.realCount || 0;
+        p.genN = Math.max(p.comments.length, genCount(p.id, p.realCount, p.views));
+        p.commentsCount = p.genN;
         changed++;
       }
     });
