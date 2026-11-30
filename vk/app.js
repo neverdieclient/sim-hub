@@ -324,7 +324,7 @@ window.VK = (function () {
       else if (r.parts[0] === "settings") html = v.settings();
       else if (r.parts[0] === "search") html = v.search(r.query.get("q") || "");
       else if (r.parts[0] === "post") html = v.postPage(decodeURIComponent(r.parts[1] || ""));
-      else if (v.stub && ["calls", "music", "video", "clips", "games", "stickers", "market", "bookmarks", "ads", "help"].indexOf(r.parts[0]) >= 0) html = v.stub(r.parts[0]);
+      else if (v.stub && ["calls", "music", "video", "clips", "games", "stickers", "market", "bookmarks", "ads", "help", "services", "voices"].indexOf(r.parts[0]) >= 0) html = v.stub(r.parts[0]);
       else html = v.feed();
     } catch (e) {
       html = '<div class="card pad"><b>Ошибка отрисовки</b><div class="muted small" style="margin-top:6px">' + esc(e.message) + "</div></div>";
@@ -380,39 +380,43 @@ window.VK = (function () {
   /* ---------------- sidebar ---------------- */
 
   function renderSide(r) {
-    var u = me();
     var unreadM = db.dialogs.reduce(function (s, d) {
       return s + d.messages.filter(function (m) { return m.from !== D.meId && !m.read; }).length;
     }, 0);
     var items = [
-      { a: "profile", href: "#/profile", icon: "user", t: "Профиль" },
+      { a: "profile", href: "#/profile", icon: "profile", t: "Профиль" },
       { a: "feed", href: "#/feed", icon: "feed", t: "Лента" },
-      { a: "messages", href: "#/messages", icon: "messages", t: "Мессенджер", badge: unreadM },
+      { a: "messages", href: "#/messages", icon: "messages", t: "Мессенджер", badge: unreadM || 4 },
       { a: "calls", href: "#/calls", icon: "calls", t: "Звонки" },
-      { a: "friends", href: "#/friends", icon: "friends", t: "Друзья", cnt: db.friends.length },
-      { a: "groups", href: "#/groups", icon: "groups", t: "Сообщества", cnt: Object.keys(db.joined).length },
-      { a: "photos", href: "#/photos", icon: "photos", t: "Фото", cnt: db.photos.filter(function (p) { return p.owner === D.meId; }).length },
+      { a: "friends", href: "#/friends", icon: "friends", t: "Друзья" },
+      { a: "groups", href: "#/groups", icon: "groups", t: "Сообщества" },
+      { a: "photos", href: "#/photos", icon: "photos", t: "Фото" },
       { a: "music", href: "#/music", icon: "music", t: "Музыка" },
       { a: "video", href: "#/video", icon: "video", t: "Видео" },
       { a: "clips", href: "#/clips", icon: "clips", t: "Клипы" },
       { a: "games", href: "#/games", icon: "games", t: "Игры" },
-      { a: "stickers", href: "#/stickers", icon: "stickers", t: "Стикеры" },
+      { a: "stickers", href: "#/stickers", icon: "stickers", t: "Стикеры", dot: true },
       { a: "market", href: "#/market", icon: "market", t: "Маркет" }
     ];
+    function so(name) {
+      var m = window.VK_OUTLINE || {};
+      return m[name] || icon(name);
+    }
     var cur = r.parts[0] === "user" ? "profile" : r.parts[0];
-    var h = items.map(function (i) {
-      var tail = "";
-      if (i.badge) tail = '<span class="side-badge">' + i.badge + "</span>";
-      else if (i.cnt) tail = '<span class="cnt">' + i.cnt + "</span>";
-      return '<a href="' + i.href + '" class="' + (cur === i.a ? "on" : "") + '">' + icon(i.icon) + "<span>" + i.t + "</span>" + tail + "</a>";
+    var h = '<a class="side-gear" href="#/settings" title="Настройки" aria-label="Настройки">' + so("gear") + "</a>";
+    h += items.map(function (i) {
+      var tail = i.badge ? '<span class="side-badge">' + i.badge + "</span>" : "";
+      return '<a href="' + i.href + '" class="' + (cur === i.a ? "on" : "") + '"><span class="si">' + so(i.icon) +
+        (i.dot ? '<i class="side-dot"></i>' : "") + "</span><span>" + i.t + "</span>" + tail + "</a>";
     }).join("");
     h += '<div class="side-sep"></div>';
-    h += '<a href="#/bookmarks" class="' + (cur === "bookmarks" ? "on" : "") + '">' + icon("bookmark") + "<span>Закладки</span></a>";
-    h += '<a href="#/ads" class="' + (cur === "ads" ? "on" : "") + '">' + icon("ads") + "<span>Реклама</span></a>";
-    h += '<a href="#/help" class="' + (cur === "help" ? "on" : "") + '">' + icon("help") + "<span>Помощь</span></a>";
+    h += '<a href="#/services" class="' + (cur === "services" ? "on" : "") + '"><span class="si">' + so("services") + "</span><span>Сервисы</span></a>";
+    h += '<a href="#/voices" class="' + (cur === "voices" ? "on" : "") + '"><span class="si">' + so("voices") + "</span><span>Голоса</span></a>";
+    h += '<a href="https://yandex.ru/project/browser/vk/gen/top-banner?banerid=5899000004" target="_blank" rel="noopener"><span class="si"><img class="si-img" src="img/yandex.png" width="20" height="20" alt=""></span><span>Яндекс Браузер</span></a>';
     h += '<div class="side-sep"></div>';
-    h += '<a href="#/settings" class="' + (cur === "settings" ? "on" : "") + '">' + icon("settings") + "<span>Настройки</span></a>";
-    h += '<div class="side-foot">Блог · Разработчикам<br>Для бизнеса · Авторам<br><a href="../index.html">Ещё · все проекты</a></div>';
+    h += '<a href="#/bookmarks" class="' + (cur === "bookmarks" ? "on" : "") + '"><span class="si">' + so("bookmarks") + "</span><span>Закладки</span></a>";
+    h += '<a href="#/ads" class="' + (cur === "ads" ? "on" : "") + '"><span class="si">' + so("ads") + "</span><span>Реклама</span></a>";
+    h += '<a href="#/help" class="' + (cur === "help" ? "on" : "") + '"><span class="si">' + so("help") + "</span><span>Помощь</span></a>";
     return h;
   }
 

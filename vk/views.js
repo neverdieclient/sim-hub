@@ -4,6 +4,8 @@ window.VKViews = (function () {
   var V = window.VK, D = V.D;
 
   var state = { feedCount: 14, friendTab: "all", friendFilter: "", groupPostsCount: 20, activeDialog: null };
+  var cmShown = {};
+  var CM_PAGE = 8;
 
   /* ---------- helpers ---------- */
 
@@ -17,38 +19,55 @@ window.VKViews = (function () {
   }
 
   function commentHtml(c, postId) {
-    var u = V.userById(c.author) || { name: "Пользователь", color: "#5c9cff" };
-    return '<div class="comment" data-cid="' + c.id + '">' + V.userAv(u, "av-28") +
+    var u = V.userById(c.author) || { name: c.name || "Пользователь", color: "#5c9cff" };
+    if (c.name) u = { name: c.name, color: "#5c9cff" };
+    var av = c.photo
+      ? '<img class="c-av" src="' + e(c.photo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+      : V.userAv(u, "av-28");
+    return '<div class="comment" data-cid="' + c.id + '">' + av +
       '<div class="cbody"><div class="cname">' + e(u.name) + V.tick(u) + '<span>' + V.timeAgo(c.ts) + "</span></div>" +
       '<div class="ctext">' + V.linkify(c.text) + "</div>" +
       '<div class="cactions"><button data-act="c-like" data-id="' + c.id + '">Нравится</button><button data-act="c-reply" data-id="' + postId + '">Ответить</button></div>' +
       "</div></div>";
   }
 
-  function commentsHtml(p, open) {
-    var cs = (p.comments || []).map(function (c) { return commentHtml(c, p.id); }).join("");
-    return '<div class="comments' + (open ? " open" : "") + '" id="comments-' + p.id + '">' + cs +
+  function commentsInner(p, open) {
+    var all = p.comments || [];
+    var shown = Math.min(cmShown[p.id] || CM_PAGE, all.length);
+    var cs = all.slice(0, shown).map(function (c) { return commentHtml(c, p.id); }).join("");
+    var left = all.length - shown;
+    var more = left > 0
+      ? '<button class="c-more" data-act="more-comments" data-id="' + p.id + '">Показать ещё ' + Math.min(CM_PAGE, left) + " " + V.plural(Math.min(CM_PAGE, left), "комментарий", "комментария", "комментариев") + "</button>"
+      : "";
+    return cs + more +
       '<form class="comment-form" data-post="' + p.id + '">' + V.userAv(V.me(), "av-28") +
       '<input class="inp" name="c" placeholder="Написать комментарий…" autocomplete="off">' +
-      '<button class="cf-send" type="submit" aria-label="Отправить">' + V.icon("send") + "</button></form></div>";
+      '<button class="cf-send" type="submit" aria-label="Отправить">' + V.icon("send") + "</button></form>";
+  }
+
+  function commentsHtml(p, open) {
+    return '<div class="comments' + (open ? " open" : "") + '" id="comments-' + p.id + '">' + commentsInner(p, open) + "</div>";
   }
 
   function postHtml(p, opts) {
     opts = opts || {};
     var a = V.author(p);
+    var isPinned = V.db.pinned != null && String(V.db.pinned) === String(p.id);
     var body = V.linkify(p.text || "");
     var img = "";
     if (p.img) {
-      img = '<div class="post-photo" data-act="photo" data-id="' + p.id + '"><img src="' + e(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>';
+      img = '<div class="post-photo" data-act="photo" data-id="' + p.id + '"><img src="' + e(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>';
     } else if (p.grad) {
       img = '<div class="post-photo" style="' + V.coverStyle(p.grad) + '" data-act="photo" data-id="' + p.id + '"><span class="em">' + (p.emoji || "🖼️") + "</span></div>";
     }
-    var nCom = p.commentsCount != null ? p.commentsCount : (p.comments || []).length;
+    var nCom = (p.comments || []).length || p.genN || 0;
     return '<article class="post" data-post="' + p.id + '">' +
+      (isPinned ? '<div class="pinned-label">' + V.icon("pin") + "Закреплённая запись</div>" : "") +
       '<div class="post-h">' + a.avatar +
       '<div class="who"><b data-act="open-post" data-id="' + p.id + '">' + e(a.name) + "</b>" + V.tick(a.user) + V.tick(a.club) +
+      (a.user && a.user.role ? '<span class="role-badge sm">' + V.icon("shield") + e(a.user.role) + "</span>" : "") +
       '<div class="meta"><span>' + V.timeAgo(p.ts) + "</span></div></div>" +
-      (p.community && !V.db.joined[p.community] ? '<button class="sub-btn" data-act="join" data-id="' + p.community + '">Подписаться</button>' : "") +
+      (p.community && !V.db.joined[p.community] && !(V.clubById(p.community) || {}).source ? '<button class="sub-btn" data-act="join" data-id="' + p.community + '">Подписаться</button>' : "") +
       '<button class="post-menu-btn" data-act="postmenu" data-id="' + p.id + '" aria-label="Действия">' + V.icon("more") + "</button></div>" +
       '<div class="post-body">' + body + "</div>" + img +
       '<div class="post-actions">' +
@@ -96,11 +115,27 @@ window.VKViews = (function () {
     return h + "</div>";
   }
 
+  function feedStream() {
+    var pin = V.db.pinned;
+    return V.stream().filter(function (p) { return p.pool || p.user === D.meId; })
+      .filter(function (p) { return pin == null || String(p.id) !== String(pin); });
+  }
+
+  function pinnedPost() {
+    var pin = V.db.pinned;
+    if (pin == null) return null;
+    var found = null;
+    (V.db.posts || []).forEach(function (p) { if (String(p.id) === String(pin) && p.user === D.meId) found = p; });
+    return found;
+  }
+
   function feed() {
     var u = V.me();
     var count = state.feedCount;
     ensurePool(count + 10);
-    var list = V.stream().filter(function (p) { return p.pool || p.user === D.meId; }).slice(0, count).map(function (p) { return postHtml(p); }).join("");
+    var pinned = pinnedPost();
+    var list = (pinned ? postHtml(pinned) : "") +
+      feedStream().slice(0, count).map(function (p) { return postHtml(p); }).join("");
     return storyCards() +
       '<div class="composer-card"><button class="composer-create" data-act="compose">' +
       '<span class="cc-plus">' + V.icon("plus") + "</span><span>Создать</span>" + V.icon("chevron") + "</button></div>" +
@@ -118,7 +153,7 @@ window.VKViews = (function () {
     if (!list) return;
     var from = state.feedCount;
     state.feedCount += 8;
-    var all = V.stream().filter(function (p) { return p.pool; });
+    var all = feedStream();
     var slice = all.slice(from, state.feedCount);
     if (!slice.length) return;
     list.insertAdjacentHTML("beforeend", slice.map(function (p) { return postHtml(p); }).join(""));
@@ -157,6 +192,8 @@ window.VKViews = (function () {
       (u.birth ? '<div class="row"><span class="k">День рождения:</span><span class="v">' + e(u.birth) + "</span></div>" : "") +
       (u.edu ? '<div class="row"><span class="k">Образование:</span><span class="v">' + e(u.edu) + "</span></div>" : "") +
       (u.site ? '<div class="row"><span class="k">Сайт:</span><span class="v"><a href="https://' + e(u.site) + '" target="_blank" rel="noopener">' + e(u.site) + "</a></span></div>" : "") +
+      (u.phone && (isMe || u.phoneVisible === "all" || (u.phoneVisible === "friends" && V.db.friends.indexOf(id) >= 0))
+        ? '<div class="row"><span class="k">Телефон:</span><span class="v">' + e(isMe ? u.phone : u.phone) + "</span></div>" : "") +
       "</div>" +
       '<div class="pm-counters">' +
       '<a class="pm-counter" href="#/friends"><b>' + friends.length + "</b>друзей</a>" +
@@ -228,11 +265,13 @@ window.VKViews = (function () {
   /* ---------- communities ---------- */
 
   function groups() {
-    var h = '<div class="feed-head"><h1>Сообщества</h1><span class="muted small">' + V.db.communities.length + " подписок</span></div>";
-    h += '<div class="clubs-grid">' + V.db.communities.map(function (c) {
+    var list = V.db.communities.filter(function (c) { return !c.source; });
+    var h = '<div class="feed-head"><h1>Сообщества</h1><span class="muted small">' + list.length + " подписок</span></div>";
+    h += '<div class="clubs-grid">' + list.map(function (c) {
       var joined = !!V.db.joined[c.id];
+      var cov = c.photo ? "background-image:url(" + c.photo + ");background-size:cover;background-position:center" : V.coverStyle([c.c1, c.c2, c.c1]);
       return '<div class="club">' +
-        '<div class="club-cover" style="' + V.coverStyle([c.c1, c.c2, c.c1]) + '">' + (c.emoji || "👥") + "</div>" +
+        '<div class="club-cover" style="' + cov + '">' + (c.photo ? "" : (c.emoji || "👥")) + "</div>" +
         '<div class="club-body"><a class="club-name" href="#/group/' + c.id + '">' + e(c.name) + "</a>" +
         '<div class="club-type">' + e(c.type || "Сообщество") + "</div>" +
         '<div class="club-desc">' + e(c.desc || "") + "</div>" +
@@ -248,12 +287,13 @@ window.VKViews = (function () {
     if (!c) return emptyBox("Сообщество не найдено", "");
     var joined = !!V.db.joined[c.id];
     var posts = V.stream().filter(function (p) { return p.community == c.id; }).slice(0, state.groupPostsCount);
-    var h = '<div class="group-hero" style="' + V.coverStyle([c.c1, c.c2, c.c2]) + '"><div class="shade"></div>' +
-      '<div class="gh-in"><div class="gh-em">' + (c.emoji || "👥") + "</div>" +
+    var heroStyle = c.photo ? "background-image:url(" + c.photo + ");background-size:cover;background-position:center" : V.coverStyle([c.c1, c.c2, c.c2]);
+    var h = '<div class="group-hero" style="' + heroStyle + '"><div class="shade"></div>' +
+      '<div class="gh-in"><div class="gh-em">' + (c.photo ? '<img class="gh-photo" src="' + c.photo + '" alt="">' : (c.emoji || "👥")) + "</div>" +
       "<div><h1>" + e(c.name) + "</h1>" +
       '<div class="gmeta">' + V.num(c.members) + " подписчиков · " + e(c.type || "") + "</div></div>" +
-      '<button class="btn ' + (joined ? "outline" : "primary") + '" data-act="' + (joined ? "leave" : "join") + '" data-id="' + c.id + '">' +
-      (joined ? "Вы подписаны" : "Подписаться") + "</button></div></div>";
+      (c.source ? "" : '<button class="btn ' + (joined ? "outline" : "primary") + '" data-act="' + (joined ? "leave" : "join") + '" data-id="' + c.id + '">' +
+      (joined ? "Вы подписаны" : "Подписаться") + "</button>") + "</div></div>";
 
     h += '<div class="card group-about" style="margin-top:10px"><p>' + V.linkify(c.desc || "") + "</p>" +
       '<div class="group-info"><span class="chip">' + e(c.type || "Сообщество") + '</span><span class="chip">' + V.num(c.members) + " подписчиков</span>" +
@@ -410,6 +450,11 @@ window.VKViews = (function () {
 
       '<div class="set-card"><h2>Аккаунт</h2><div class="sub">' + e(u.phone || "") + " · " + e(u.email || "") + "</div>" +
       '<div class="field"><label>Номер телефона</label><input class="inp" id="setPhone" value="' + e(u.phone || "") + '" placeholder="+7 900 000-00-00"></div>' +
+      '<div class="field"><label>Кто видит номер телефона</label><select class="inp" id="setPhoneVis">' +
+      '<option value="all"' + ((u.phoneVisible || "friends") === "all" ? " selected" : "") + ">Все пользователи</option>" +
+      '<option value="friends"' + ((u.phoneVisible || "friends") === "friends" ? " selected" : "") + ">Только друзья</option>" +
+      '<option value="me"' + ((u.phoneVisible || "friends") === "me" ? " selected" : "") + ">Только я</option>" +
+      "</select></div>" +
       '<div class="field"><label>Email</label><input class="inp" id="setEmail" value="' + e(u.email || "") + '" placeholder="mail@example.com"></div>' +
       '<div style="display:flex;gap:8px"><button class="btn primary" data-act="save-phone">Сохранить контакты</button></div>' +
       '<div class="set-row"><div class="t"><b>Выйти из аккаунта</b><span>Понадобится ввести пароль снова</span></div>' +
@@ -461,7 +506,8 @@ window.VKViews = (function () {
   function stub(kind) {
     var titles = {
       calls: "Звонки", music: "Музыка", video: "Видео", clips: "Клипы", games: "Игры",
-      stickers: "Стикеры", market: "Маркет", bookmarks: "Закладки", ads: "Реклама", help: "Помощь"
+      stickers: "Стикеры", market: "Маркет", bookmarks: "Закладки", ads: "Реклама", help: "Помощь",
+      services: "Сервисы", voices: "Голоса"
     };
     var title = titles[kind] || "Раздел";
     var h = '<div class="feed-head"><h1>' + title + "</h1></div>";
@@ -537,6 +583,7 @@ window.VKViews = (function () {
   function postPage(id) {
     var p = V.postById(id);
     if (!p) return emptyBox("Запись не найдена", "Возможно, она была удалена");
+    if (V.fillComments) V.fillComments(p);
     return '<div class="post-page"><a class="back-link" href="#/feed">' + V.icon("back") + "Вернуться в ленту</a>" +
       '<div class="card">' + postHtml(p, { openComments: true }) + "</div></div>";
   }
@@ -559,14 +606,23 @@ window.VKViews = (function () {
       document.querySelectorAll('[data-act="like"][data-id="' + id + '"]').forEach(function (b) { updateLike(b, p); });
     },
     comments: function (el, id) {
+      var p = V.postById(id);
       var box = document.getElementById("comments-" + id);
-      if (box) {
-        box.classList.toggle("open");
-        if (box.classList.contains("open")) {
-          var inp = box.querySelector("input");
-          if (inp) setTimeout(function () { inp.focus(); }, 30);
-        }
+      if (!box) return;
+      box.classList.toggle("open");
+      if (box.classList.contains("open") && p) {
+        if (V.fillComments) V.fillComments(p);
+        box.innerHTML = commentsInner(p, true);
+        var inp = box.querySelector("input");
+        if (inp) setTimeout(function () { inp.focus(); }, 30);
       }
+    },
+    "more-comments": function (el, id) {
+      var p = V.postById(id);
+      if (!p) return;
+      cmShown[id] = (cmShown[id] || CM_PAGE) + CM_PAGE;
+      var box = document.getElementById("comments-" + id);
+      if (box) box.innerHTML = commentsInner(p, box.classList.contains("open"));
     },
     share: function (el, id) {
       var p = V.postById(id);
@@ -593,12 +649,21 @@ window.VKViews = (function () {
       V.modal({
         title: "Действия с записью",
         body: '<div class="stack">' +
+          (mine ? '<button class="btn block" data-act="' + (String(V.db.pinned) === String(id) ? "unpin-post" : "pin-post") + '" data-id="' + id + '">' + V.icon("pin") + (String(V.db.pinned) === String(id) ? "Открепить запись" : "Закрепить запись") + "</button>" : "") +
           '<button class="btn block" data-act="copy-link" data-id="' + id + '">' + V.icon("link") + "Скопировать ссылку</button>" +
           '<button class="btn block" data-act="toast-saved">' + V.icon("check") + "Сохранить в закладки</button>" +
           '<button class="btn block" data-act="toast-report">' + V.icon("shield") + "Пожаловаться</button>" +
           (mine ? '<button class="btn block danger" data-act="delete-post" data-id="' + id + '">' + V.icon("trash") + "Удалить запись</button>" : "") +
           "</div>"
       });
+    },
+    "pin-post": function (el, id) {
+      V.db.pinned = id;
+      V.save(); V.closeModal(); V.render(); V.toast("Запись закреплена");
+    },
+    "unpin-post": function (el, id) {
+      V.db.pinned = null;
+      V.save(); V.closeModal(); V.render(); V.toast("Запись откреплена");
     },
     "copy-link": function (el, id) {
       var url = location.origin + location.pathname + "#/post/" + id;
@@ -609,6 +674,7 @@ window.VKViews = (function () {
     "toast-report": function () { V.closeModal(); V.toast("Жалоба отправлена. Спасибо!"); },
     "delete-post": function (el, id) {
       V.db.posts = V.db.posts.filter(function (p) { return p.id !== id; });
+      if (String(V.db.pinned) === String(id)) V.db.pinned = null;
       V.save(); V.closeModal(); V.render(); V.toast("Запись удалена");
     },
     compose: function () {
@@ -641,9 +707,19 @@ window.VKViews = (function () {
     publish: function () {
       var t = (document.getElementById("newPostText") || {}).value || "";
       if (!t.trim()) { V.toast("Напишите что-нибудь"); return; }
-      var grads = [["#1b3f7a", "#3f8ae0", "#7b61ff"], ["#5c1b3a", "#d84a8a", "#ff8fa0"], ["#1b4b3a", "#2f7a5c", "#7fd4a0"]];
-      var g = Math.random() < 0.45 ? grads[Math.floor(Math.random() * grads.length)] : null;
-      V.db.posts.unshift({ id: Date.now(), user: D.meId, ts: Date.now(), text: t.trim(), likes: 0, shares: 0, views: 1, comments: [], grad: g, emoji: g ? "✨" : "" });
+      var pics = ["img/p1.jpg", "img/p2.jpg", "img/p3.jpg", "img/p4.jpg", "img/p5.jpg", "img/p7.jpg", "img/p12.jpg", "img/p18.jpg", "img/p20.jpg"];
+      var pic = Math.random() < 0.5 ? pics[Math.floor(Math.random() * pics.length)] : null;
+      var np = {
+        id: Date.now(), user: D.meId, ts: Date.now(), text: t.trim(),
+        likes: 220 + Math.floor(Math.random() * 380),
+        shares: 12 + Math.floor(Math.random() * 40),
+        views: 180000 + Math.floor(Math.random() * 900000),
+        comments: [],
+        img: pic
+      };
+      V.db.posts.unshift(np);
+      if (V.seedComments) V.seedComments(np, 60 + Math.floor(Math.random() * 140));
+      else np.commentsCount = np.comments.length;
       V.save(); V.closeModal(); V.go("/feed"); V.render(); V.toast("Запись опубликована");
     },
     story: function (el, id) {
@@ -789,6 +865,8 @@ window.VKViews = (function () {
       if (!/^\+?[\d\s()\-]{5,24}$/.test(phone)) { V.toast("Проверьте номер телефона"); return; }
       u.phone = phone;
       if (email) u.email = email;
+      var vis = document.getElementById("setPhoneVis");
+      if (vis) u.phoneVisible = vis.value;
       V.save(); V.render(); V.toast("Номер сохранён: " + phone);
     },
     logout: function () { V.logout(); },
@@ -964,14 +1042,20 @@ window.VKViews = (function () {
         var inp = f.querySelector("input");
         var t = (inp.value || "").trim();
         if (!p || !t) return;
+        if (V.fillComments) V.fillComments(p);
         p.comments = p.comments || [];
         var c = { id: Date.now(), author: D.meId, ts: Date.now(), text: t };
         p.comments.push(c);
+        p.commentsCount = p.comments.length;
+        cmShown[p.id] = p.comments.length;
         V.save();
         inp.value = "";
         var box = document.getElementById("comments-" + p.id);
-        var form = box.querySelector(".comment-form");
-        form.insertAdjacentHTML("beforebegin", commentHtml(c, p.id));
+        if (box) {
+          box.innerHTML = commentsInner(p, box.classList.contains("open"));
+          var ni = box.querySelector("input");
+          if (ni) ni.focus();
+        }
         var btn = document.querySelector('[data-act="comments"][data-id="' + p.id + '"] .pc');
         if (btn) btn.textContent = p.comments.length;
       });

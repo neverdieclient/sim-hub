@@ -17,18 +17,18 @@
     if (!db.posts.some(function (p) { return p.user === D.meId; })) {
       var now = Date.now();
       db.posts.push({
-        id: 90001, user: D.meId, ts: now - 5400000, likes: 46, shares: 2, views: 1840,
+        id: 90001, user: D.meId, ts: now - 5400000, likes: 18400, shares: 640, views: 412000,
         text: "Собрал клон ВКонтакте на чистом HTML/CSS/JS. Тёмная тема, лента, сообщества, сообщения — всё в одном файле, без бэкенда.\n\nКто хочет посмотреть — пишите в личку.",
-        img: "img/p2.jpg",
+        img: "img/p2.jpg", commentsCount: 860,
         comments: [
           { id: 90101, author: 2, ts: now - 5000000, text: "Выглядит как настоящий. Даже шрифты совпали." },
           { id: 90102, author: 9, ts: now - 4600000, text: "Сколько времени ушло на палитру?" }
         ]
       });
       db.posts.push({
-        id: 90002, user: D.meId, ts: now - 90000000, likes: 21, shares: 0, views: 640,
+        id: 90002, user: D.meId, ts: now - 90000000, likes: 9700, shares: 210, views: 186000,
         text: "Пятничный вечер: кофе, наушники и бесконечный рефакторинг.",
-        img: "img/p4.jpg",
+        img: "img/p4.jpg", commentsCount: 430,
         comments: [{ id: 90103, author: 8, ts: now - 89000000, text: "Идеальный вечер, если честно." }]
       });
       db.posts.sort(function (a, b) { return b.ts - a.ts; });
@@ -247,6 +247,51 @@
   var liveUsed = {};
   var poolReady = false;
 
+  var LIVE_KEY = "vk_live_v1";
+  var liveState = (function () {
+    try { return JSON.parse(localStorage.getItem(LIVE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  })();
+  liveState.ts = liveState.ts || {};
+  liveState.likes = liveState.likes || {};
+  liveState.cc = liveState.cc || {};
+  liveState.comments = liveState.comments || [];
+  var liveCommentMap = {};
+  var cmtData = {};
+  liveState.comments.forEach(function (c) {
+    (liveCommentMap[c.postId] = liveCommentMap[c.postId] || []).push(c.comment);
+  });
+  function loadComments() {
+    return fetch("pool/comments.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (m) {
+      if (!m || typeof m !== "object") return;
+      var authors = m.a || {};
+      var posts = m.p;
+      if (!posts) {
+        /* старый формат: {postId:[{id,name,photo,ts,text}]} */
+        cmtData = m;
+        return;
+      }
+      var out = {};
+      Object.keys(posts).forEach(function (pid) {
+        out[pid] = (posts[pid] || []).map(function (c) {
+          var au = authors[c[0]] || ["Пользователь", null];
+          return { id: c[3], author: 0, name: au[0], photo: au[1], ts: c[1], text: decodeText(c[2]) };
+        });
+      });
+      cmtData = out;
+    }).catch(function () {});
+  }
+  function saveLive() {
+    var ids = Object.keys(liveState.ts);
+    if (ids.length > 600) {
+      ids.sort(function (a, b) { return liveState.ts[a] - liveState.ts[b]; });
+      ids.slice(0, ids.length - 500).forEach(function (id) { delete liveState.ts[id]; delete liveState.likes[id]; delete liveState.cc[id]; });
+    }
+    if (liveState.comments.length > 320) liveState.comments = liveState.comments.slice(-320);
+    try { localStorage.setItem(LIVE_KEY, JSON.stringify(liveState)); } catch (e) {}
+  }
+
   function commentsFor(p, ts) {
     if (Math.random() > 0.55) return [];
     var pool = D.commentPool || ["Круто!"];
@@ -263,27 +308,126 @@
     return out;
   }
 
+  function decodeText(s) {
+    return String(s || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/&#(\d+);/g, function (_, d) { try { return String.fromCodePoint(+d); } catch (e) { return ""; } })
+      .replace(/&#x([0-9a-f]+);/gi, function (_, h) { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ""; } })
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
+
+  function hashCode(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function genCount(pid, realCount) {
+    var seed = hashCode(String(pid));
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+    var n = 3 + Math.floor(seed / 4294967296 * 4);
+    if (realCount > 0) n += Math.min(24, Math.round(Math.log(realCount + 1) / Math.LN10 * 10));
+    return n;
+  }
+
+  function genComments(pid, ts, realCount) {
+    var seed = hashCode(String(pid));
+    function rnd() {
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+      return seed / 4294967296;
+    }
+    var authors = V.db.users.filter(function (u) { return u.id !== D.meId; });
+    var cpool = D.commentPool || ["Класс!"];
+    if (!authors.length) return [];
+    var n = 3 + Math.floor(rnd() * 4);
+    if (realCount > 0) n += Math.min(24, Math.round(Math.log(realCount + 1) / Math.LN10 * 10));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var u = authors[Math.floor(rnd() * authors.length)];
+      out.push({
+        id: hashCode(pid + "_" + i) % 100000000,
+        author: u.id,
+        ts: (ts || Date.now()) + (i + 1) * (60000 + Math.floor(rnd() * 900000)),
+        text: cpool[Math.floor(rnd() * cpool.length)]
+      });
+    }
+    return out;
+  }
+
+  function fillComments(p) {
+    if (!p || !p.genN) return p;
+    if ((p.comments || []).length < p.genN) {
+      var extra = genComments(p.id, p.ts, p.realCount || 0);
+      p.comments = extra.concat(p.comments || []);
+      p.commentsCount = p.comments.length;
+    }
+    return p;
+  }
+  V.fillComments = fillComments;
+
   function mapPool(x) {
     if (!x || !x.t) return null;
-    return {
+    var p = {
       id: x.p,
       community: x.c || null,
       ts: x.d || Date.now(),
-      text: x.t,
+      text: decodeText(x.t),
       img: x.i || null,
       likes: x.l || 0,
       shares: x.s || 0,
-      views: 0,
+      views: x.v || 0,
       comments: [],
       commentsCount: x.m || 0,
       pool: true
     };
+    if (liveState.ts[p.id]) p.ts = liveState.ts[p.id];
+    p.likes = (p.likes || 0) + (liveState.likes[p.id] || 0);
+    var real = cmtData[p.id];
+    if (real) real.forEach(function (c) { p.comments.push(c); });
+    var lc = liveCommentMap[p.id];
+    if (lc) lc.forEach(function (c) { p.comments.push(c); });
+    if (!real) {
+      p.realCount = x.m || 0;
+      p.genN = genCount(p.id, p.realCount);
+    }
+    p.commentsCount = p.genN || p.comments.length;
+    return p;
+  }
+
+  function loadSources() {
+    return fetch("pool/communities.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("no");
+      return r.json();
+    }).then(function (list) {
+      var ids = {};
+      (list || []).forEach(function (c) { if (c && c.id) ids[c.id] = true; });
+      V.db.communities = V.db.communities.filter(function (c) { return !c.source || ids[c.id]; });
+      var added = false;
+      (list || []).forEach(function (c) {
+        if (!c || !c.id) return;
+        var exists = false;
+        for (var i = 0; i < V.db.communities.length; i++) if (V.db.communities[i].id == c.id) { exists = true; break; }
+        if (!exists) { V.db.communities.push(c); added = true; }
+      });
+      if (added) {
+        V.invalidate();
+        V.save();
+        if (V.session && V.parseHash().parts[0] === "feed") V.render();
+      }
+    }).catch(function () {});
   }
 
   function loadPool() {
     var idx = 1;
+    var last = POOL_CHUNKS;
+    fetch("pool/scrape-summary.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (s) {
+      if (s && s.lastChunk) last = Math.max(POOL_CHUNKS, s.lastChunk);
+    }).catch(function () {}).then(function () {
     function next() {
-      if (idx > POOL_CHUNKS) { poolReady = true; return; }
+      if (idx > last) { poolReady = true; return; }
       fetch("pool/" + idx + ".json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("no");
         return r.json();
@@ -297,6 +441,26 @@
       }).catch(function () { idx++; setTimeout(next, 400); });
     }
     next();
+    });
+  }
+
+  function applyComments() {
+    var changed = 0;
+    V.pool().forEach(function (p) {
+      if (p.realDone) return;
+      var real = cmtData[p.id];
+      if (real && real.length) {
+        p.comments = real.slice();
+        p.realDone = true;
+        p.genN = 0;
+        p.commentsCount = p.comments.length;
+        changed++;
+      }
+    });
+    if (changed) {
+      V.invalidate();
+      if (V.session && V.parseHash().parts[0] === "feed" && window.scrollY < 300) V.render();
+    }
   }
 
   var pending = 0;
@@ -342,8 +506,12 @@
     }
     if (!p) { liveUsed = {}; return; }
     liveUsed[p.id] = true;
+    var bump = 1 + Math.floor(Math.random() * 3);
     p.ts = Date.now();
-    p.likes = (p.likes || 0) + Math.floor(Math.random() * 3);
+    p.likes = (p.likes || 0) + bump;
+    liveState.ts[p.id] = p.ts;
+    liveState.likes[p.id] = (liveState.likes[p.id] || 0) + bump;
+    saveLive();
     V.invalidate();
     pending++;
     showPill();
@@ -351,25 +519,61 @@
 
   function commentTick() {
     if (!V.session) return;
-    var posts = V.stream().slice(0, 24);
+    var posts = V.stream().slice(0, 60).filter(function (p) { return p.pool; });
     if (!posts.length) return;
-    var p = posts[Math.floor(Math.random() * posts.length)];
     var cpool = D.commentPool || ["Круто!"];
     var authors = V.db.users.filter(function (u) { return u.id !== D.meId; });
-    var a = authors[Math.floor(Math.random() * authors.length)];
-    p.comments = p.comments || [];
-    p.comments.push({ id: Date.now(), author: a.id, ts: Date.now(), text: cpool[Math.floor(Math.random() * cpool.length)] });
-    if (p.commentsCount != null) p.commentsCount++;
-    var btn = document.querySelector('[data-act="comments"][data-id="' + p.id + '"] .pc');
-    if (btn) btn.textContent = p.commentsCount != null ? p.commentsCount : p.comments.length;
-    var box = document.getElementById("comments-" + p.id);
-    if (box && box.classList.contains("open")) {
-      var form = box.querySelector(".comment-form");
-      if (form) form.insertAdjacentHTML("beforebegin", V.views().commentHtml(p.comments[p.comments.length - 1], p.id));
+    var n = 2 + Math.floor(Math.random() * 2);
+    for (var i = 0; i < n; i++) {
+      var p = posts[Math.floor(Math.random() * posts.length)];
+      if (!p) continue;
+      fillComments(p);
+      var a = authors[Math.floor(Math.random() * authors.length)];
+      p.comments = p.comments || [];
+      var comment = {
+        id: Date.now() + i + Math.floor(Math.random() * 1000),
+        author: a.id, ts: Date.now(),
+        text: cpool[Math.floor(Math.random() * cpool.length)]
+      };
+      p.comments.push(comment);
+      p.commentsCount = p.comments.length;
+      liveState.cc[p.id] = p.comments.length;
+      liveState.comments.push({ postId: p.id, comment: comment });
+      var btn = document.querySelector('[data-act="comments"][data-id="' + p.id + '"] .pc');
+      if (btn) btn.textContent = p.commentsCount;
+      var box = document.getElementById("comments-" + p.id);
+      if (box && box.classList.contains("open")) {
+        var form = box.querySelector(".comment-form");
+        if (form) form.insertAdjacentHTML("beforebegin", V.views().commentHtml(comment, p.id));
+        var moreBtn = box.querySelector(".c-more");
+        if (moreBtn) moreBtn.remove();
+      }
     }
+    saveLive();
   }
 
   /* ---------- boot ---------- */
+
+  function seedComments(p, n) {
+    var users = V.db.users.filter(function (u) { return u.id !== D.meId; });
+    var cpool = D.commentPool || ["Класс!"];
+    if (!users.length) return p;
+    p.comments = p.comments || [];
+    var have = p.comments.length;
+    var base = p.ts || (Date.now() - 3600000);
+    for (var i = have; i < n; i++) {
+      var u = users[(i * 7 + 3) % users.length];
+      p.comments.push({
+        id: Number(String(base).slice(-7) + String(i).padStart(4, "0")),
+        author: u.id,
+        ts: base + (i + 1) * 12000,
+        text: cpool[(i * 13 + 5) % cpool.length]
+      });
+    }
+    p.commentsCount = p.comments.length;
+    return p;
+  }
+  V.seedComments = seedComments;
 
   (function fixMe() {
     var u = V.userById(D.meId);
@@ -377,19 +581,30 @@
       u.verified = true;
       u.role = "Администратор";
     }
+    (V.db.posts || []).forEach(function (p) {
+      if (p.user !== D.meId) return;
+      if (!p.views || p.views < 100000) p.views = 120000 + Math.floor(Math.random() * 480000);
+      if (!p.likes || p.likes < 3000) p.likes = 4000 + Math.floor(Math.random() * 14000);
+      if (!p.shares || p.shares < 60) p.shares = 80 + Math.floor(Math.random() * 520);
+      seedComments(p, 220 + Math.floor(Math.random() * 520));
+    });
+    V.invalidate();
+    V.save();
   })();
 
   var origLogin = V.login;
   V.login = function (id) {
     origLogin(id);
-    if (!poolReady && V.pool().length === 0) loadPool();
+    loadComments().then(applyComments);
+    if (!poolReady && V.pool().length === 0) loadSources().then(loadPool);
   };
 
   if (V.session) {
     V.render();
     bindSearch();
     setTimeout(bindSearch, 50);
-    loadPool();
+    loadSources().then(loadPool);
+    loadComments().then(applyComments);
     setInterval(function () { if (V.parseHash().parts[0] === "feed") liveTick(); }, 22000);
     setInterval(commentTick, 15000);
   } else {
