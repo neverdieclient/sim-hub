@@ -22,7 +22,7 @@ window.VKViews = (function () {
     var u = V.userById(c.author) || { name: c.name || "Пользователь", color: "#5c9cff" };
     if (c.name) u = { name: c.name, color: "#5c9cff" };
     var av = c.photo
-      ? '<img class="c-av" src="' + e(c.photo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+      ? '<img class="c-av" src="' + e(c.photo) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
       : V.userAv(u, "av-28");
     return '<div class="comment" data-cid="' + c.id + '">' + av +
       '<div class="cbody"><div class="cname">' + e(u.name) + V.tick(u) + '<span>' + V.timeAgo(c.ts) + "</span></div>" +
