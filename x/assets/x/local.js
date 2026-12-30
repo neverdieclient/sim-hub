@@ -94,7 +94,12 @@
         var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
         if (!a || a.target === "_blank") return;
         var h = a.getAttribute("href");
+        // xc-sections rewrites /i/chat etc. to href="index.html" and keeps the real path in data-xc-orig:
+        // never navigate on those, the in-page panel handles them.
+        var o = a.getAttribute("data-xc-orig");
+        if (o && o.charAt(0) === "/") h = o;
         if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("/assets/") === 0) return;
+        if (o) return;
         var p = pathOf(h);
         var to = (PAGES[p] ? PAGES[p] : (HANDLED[p] ? "index.html" : "index.html"));
         var orig = a.getAttribute("href");
