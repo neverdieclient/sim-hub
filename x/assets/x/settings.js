@@ -1,7 +1,7 @@
 /* X clone settings page */
 (function () {
   "use strict";
-  var API = "/api/local";
+  var API = "api/local";
   var state = null, sec = "account";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -83,5 +83,5 @@
     q("#clr-avatar", function () { call("set_profile", { fields: { avatar: "" } }); });
     q("#clr-banner", function () { call("set_profile", { fields: { banner: "" } }); });
   }
-  fetch("/api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
+  fetch("api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
 })();

@@ -1,7 +1,7 @@
 /* X clone admin panel: 50+ functions, all local, all live-applied to the clone. */
 (function () {
   "use strict";
-  var API = "/api/local";
+  var API = "api/local";
   var state = null;
   var tab = "overview";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -127,7 +127,7 @@
     return '<h2>Контент</h2><p class="sub">Создавайте посты в ленте, закрепляйте их, управляйте списком.</p>' +
       '<div class="card" style="margin-bottom:14px"><h3>Новый пост</h3>' +
         '<label class="fld"><span>Текст поста</span><textarea id="post-text" placeholder="Что происходит?!"></textarea></label>' +
-        '<label class="fld"><span>Картинка (ссылка, необязательно)</span><input type="text" id="post-media" placeholder="/assets/media/..."></label>' +
+        '<label class="fld"><span>Картинка (ссылка, необязательно)</span><input type="text" id="post-media" placeholder="assets/media/..."></label>' +
         '<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="post-pin"> Закрепить</label>' +
         '<button class="btn" id="btn-add-post">Опубликовать</button></div></div>' +
       '<div class="grid">' +
@@ -343,7 +343,7 @@
   }
 
   function init() {
-    fetch("/api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
+    fetch("api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
     var rst = $("#btn-reset");
     if (rst) rst.addEventListener("click", function () { if (confirm("Сбросить всё состояние?")) call("reset"); });
     // support hash tabs

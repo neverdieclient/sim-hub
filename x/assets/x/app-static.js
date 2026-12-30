@@ -1368,7 +1368,7 @@
     // static host: no /api/media proxy - the urls of live posts are absolute (pbs.twimg.com / video.twimg.com)
     function mediaUrl(u) {
       if (!u) return "";
-      if (u.indexOf("/api/media?u=") === 0) { try { return decodeURIComponent(u.slice(13)); } catch (e) { return u; } }
+      if (u.indexOf("api/media?u=") === 0) { try { return decodeURIComponent(u.slice(13)); } catch (e) { return u; } }
       if (u.charAt(0) === "/") return u;
       return u;
     }

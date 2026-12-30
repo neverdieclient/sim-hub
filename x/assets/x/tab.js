@@ -9,7 +9,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]); }); };
   var call = function (action, payload) {
-    return fetch("/api/local", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
+    return fetch("api/local", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
       .then(function (r) { return r.json(); }).then(function (res) { if (res && res.state) state = res.state; return res; });
   };
   function toast(t) { var e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._h); e._h = setTimeout(function () { e.classList.remove("show"); }, 1500); }
@@ -85,7 +85,7 @@
     compose: function () {
       return profileChip() + '<div class="card"><h3>Новый пост</h3><p>Пост появится в ленте на главной и в профиле.</p>' +
         '<label class="fld"><span>Текст</span><textarea id="cp-text" placeholder="Что происходит?!"></textarea></label>' +
-        '<label class="fld"><span>Картинка (ссылка, необязательно)</span><input type="text" id="cp-media" placeholder="/assets/media/..."></label>' +
+        '<label class="fld"><span>Картинка (ссылка, необязательно)</span><input type="text" id="cp-media" placeholder="assets/media/..."></label>' +
         '<div class="row"><button class="btn acc" id="cp-send">Опубликовать</button><a class="btn ghost" href="/tab/studio" style="text-decoration:none">Студия автора</a></div></div>';
     },
     grok: function () {
@@ -135,5 +135,5 @@
     });
   }
 
-  fetch("/api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
+  fetch("api/state").then(function (r) { return r.json(); }).then(function (s) { state = s; render(); });
 })();
