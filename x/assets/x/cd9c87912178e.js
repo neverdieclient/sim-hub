@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`65cad179-a7c5-4566-9a6c-d929713f6057`,e._sentryDebugIdIdentifier=`sentry-dbid-65cad179-a7c5-4566-9a6c-d929713f6057`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,r as t,t as n}from"./c122520006fd2.js";t();export{n as DEVICE_ICONS,e as DirectMessageDevicesSettingsPage};

@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`efa556ba-e422-45f8-a673-c9c3440ac13f`,e._sentryDebugIdIdentifier=`sentry-dbid-efa556ba-e422-45f8-a673-c9c3440ac13f`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{a as e,i as t,n,r,t as i}from"./d17a26e9d-cff2003f64f88.js";e();export{i as SoccerHub,n as SoccerHubGames,r as SoccerHubPlayers,t as SoccerHubStandings};

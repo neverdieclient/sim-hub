@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`158403e1-56ba-4d44-ad15-0ffe75c935c5`,e._sentryDebugIdIdentifier=`sentry-dbid-158403e1-56ba-4d44-ad15-0ffe75c935c5`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,t}from"./d247610f4-c37936e7862da.js";e();export{t as GrokBotLive};

@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`9e7ef783-63f4-411f-9782-2ce8f48a741f`,e._sentryDebugIdIdentifier=`sentry-dbid-9e7ef783-63f4-411f-9782-2ce8f48a741f`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,r as t}from"./d2d3fcaa1-c58e66914872a.js";t();export{e as NoteSlot};

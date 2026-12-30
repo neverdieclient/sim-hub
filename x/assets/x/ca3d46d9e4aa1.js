@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`95756a62-2e21-4304-97bf-fd4a2a94b9f1`,e._sentryDebugIdIdentifier=`sentry-dbid-95756a62-2e21-4304-97bf-fd4a2a94b9f1`)}catch{}})();import{FW as e,NW as t,PW as n}from"./startup-cde983fc0403d.js";e();export{t as HttpError,n as createHttpError};

@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`5f1b0f77-c7cc-43ce-ab6b-063f661f4b6f`,e._sentryDebugIdIdentifier=`sentry-dbid-5f1b0f77-c7cc-43ce-ab6b-063f661f4b6f`)}catch{}})();import{n as e}from"./c9f20275f3069.js";import{do as t,fo as n,po as r}from"./startup-dynamic-c32a235bb089f.js";var i;function a(){return(a=e((()=>{r(),i=()=>{n.preload(),t.preload()}})))()}a();export{i as loader};

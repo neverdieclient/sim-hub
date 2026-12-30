@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`cb406c71-c5a5-4ff9-8576-b9024cb831a7`,e._sentryDebugIdIdentifier=`sentry-dbid-cb406c71-c5a5-4ff9-8576-b9024cb831a7`)}catch{}})();import{n as e,t}from"./cbe1134b2d7fe.js";e();export{t as CashtagTypeahead};

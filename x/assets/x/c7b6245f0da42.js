@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`c7da8514-3870-4091-8869-0bc1e3c3a270`,e._sentryDebugIdIdentifier=`sentry-dbid-c7da8514-3870-4091-8869-0bc1e3c3a270`)}catch{}})();import{n as e,t}from"./caceda917984b.js";t();export{e as loadCatalog};

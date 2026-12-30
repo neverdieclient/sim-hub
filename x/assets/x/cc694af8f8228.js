@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`6e204564-3322-4ad8-8dba-5c7e89dfbcba`,e._sentryDebugIdIdentifier=`sentry-dbid-6e204564-3322-4ad8-8dba-5c7e89dfbcba`)}catch{}})();import{n as e}from"./c9f20275f3069.js";var t;function n(){return(n=e((()=>{t=`https://abs.twimg.com/x-web/x-web/assets/core-worker-c2e9e36f95885.js`})))()}n();export{t as default};

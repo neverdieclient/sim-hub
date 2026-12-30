@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`4a95a011-f454-4650-9ece-daf02faab1eb`,e._sentryDebugIdIdentifier=`sentry-dbid-4a95a011-f454-4650-9ece-daf02faab1eb`)}catch{}})();import{n as e}from"./c9f20275f3069.js";function t(e){return e}var n;function r(){return(r=e((()=>{n=`vietnamese`})))()}r();export{n as language,t as stemmer};

@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`09ee2ec3-f9b8-4396-92b5-23499f0c1177`,e._sentryDebugIdIdentifier=`sentry-dbid-09ee2ec3-f9b8-4396-92b5-23499f0c1177`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{o as e,s as t}from"./ce861ea504bc9.js";t();export{e as createSpacesProxseeClient};

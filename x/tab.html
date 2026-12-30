@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head><base href="/sim-hub/x/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X</title>
+<link rel="icon" href="/assets/fonts/twitter.3.ico">
+<link rel="stylesheet" href="/assets/x/settings.css">
+<style>
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 860px; margin: 0 auto; }
+  .layout .side { border-right: 1px solid var(--bd); padding: 14px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .layout .side a { color: var(--fg); text-decoration: none; padding: 11px 14px; border-radius: 999px; display: block; }
+  .layout .side a:hover { background: var(--card); }
+  .layout main { padding: 18px 26px 60px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--bd); margin-bottom: 16px; }
+  .tabs button { flex: 1; background: none; border: 0; color: var(--mut); font: 600 15px inherit; padding: 14px 4px; cursor: pointer; position: relative; }
+  .tabs button.on { color: var(--fg); }
+  .tabs button.on::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; border-radius: 3px; background: var(--acc); }
+  .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .hero .ava { width: 48px; height: 48px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .hero h1 { margin: 0; font-size: 22px; }
+  .hero p { margin: 2px 0 0; color: var(--mut); font-size: 13px; }
+  .badge { display: inline-block; background: #1d9bf0; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--bd); }
+  .item:last-child { border-bottom: 0; }
+  .item .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 18px; flex: none; }
+  .item .bd { flex: 1; min-width: 0; }
+  .item .bd b { font-size: 15px; }
+  .item .bd p { margin: 2px 0 0; color: var(--mut); font-size: 13px; }
+  .item .when { color: var(--mut); font-size: 12px; white-space: nowrap; }
+  .btn.acc { background: var(--acc); }
+  .note { color: var(--mut); font-size: 13px; margin: 6px 0 0; }
+  .inputs { display: flex; gap: 8px; margin-top: 10px; }
+  .inputs input { flex: 1; }
+  .bubble { background: var(--card); border-radius: 18px 18px 18px 4px; padding: 10px 14px; max-width: 85%; }
+  .bubble.me { background: var(--acc); color: #fff; border-radius: 18px 18px 4px 18px; margin-left: auto; }
+  .chatbox { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .plan .card { margin: 0; padding: 12px; }
+  .plan .card b { display: block; font-size: 16px; }
+  .plan .card p { margin: 4px 0 8px; }
+  .plan .card.pop { border-color: var(--acc); }
+  @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .layout .side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--bd); } .plan { grid-template-columns: 1fr; } }
+</style>
+
+<link rel="stylesheet" href="assets/x/app.css" />
+<script src="assets/x/local.js"></script>
+<script src="assets/x/static.js"></script>
+<script src="assets/x/app-static.js"></script>
+
+<script>window.__XC_STATIC = true; window.__XC_PAGE = "tab.html"; window.__XC_MODE = null; window.__XC_DATA = {"ok": true, "static": true, "profile": {"name": "Пользователь", "handle": "user", "language": "ru"}, "flags": {}, "likes": [], "bookmarks": [], "follows": [], "posts": [], "stats": {"visits": 0}};</script>
+</head>
+<body>
+<header class="top"><a class="x" href="/home">X</a><span id="ttl">Раздел</span></header>
+<div class="layout">
+  <aside class="side">
+    <a href="/home">← Главная</a>
+    <a href="/explore">Поиск</a>
+    <a href="/notifications">Уведомления</a>
+    <a href="/zyxteam1">Профиль</a>
+    <a href="/settings">Настройки</a>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/assets/x/tab.js"></script>
+</body>
+</html>

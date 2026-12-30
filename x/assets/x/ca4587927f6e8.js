@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`32d2acc1-b4a0-4d85-b68d-bc5247a3c2b4`,e._sentryDebugIdIdentifier=`sentry-dbid-32d2acc1-b4a0-4d85-b68d-bc5247a3c2b4`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,t}from"./c94f25ce42293.js";e();export{t as BroadcastChatPanel};

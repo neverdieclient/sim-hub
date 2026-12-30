@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`ea88f9cd-8978-4285-808a-89daf0de03cb`,e._sentryDebugIdIdentifier=`sentry-dbid-ea88f9cd-8978-4285-808a-89daf0de03cb`)}catch{}})();import{n as e,t}from"./c336327015678.js";e();export{t as MentionTypeahead};

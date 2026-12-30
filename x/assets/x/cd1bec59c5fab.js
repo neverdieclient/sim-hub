@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`c93464ac-2b09-459d-9e20-0efa901186be`,e._sentryDebugIdIdentifier=`sentry-dbid-c93464ac-2b09-459d-9e20-0efa901186be`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{a as e,i as t,n,r}from"./c866bf75bc40a.js";t();export{n as findArticleGalleryItem,r as getArticleTweetScreenName,e as prefetch};

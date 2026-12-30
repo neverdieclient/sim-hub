@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><base href="/sim-hub/x/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X — админ-панель</title>
+<link rel="icon" href="/assets/fonts/twitter.3.ico">
+<link rel="stylesheet" href="/assets/x/app.css">
+
+<link rel="stylesheet" href="assets/x/app.css" />
+<script src="assets/x/local.js"></script>
+<script src="assets/x/static.js"></script>
+<script src="assets/x/app-static.js"></script>
+
+<script>window.__XC_STATIC = true; window.__XC_PAGE = "admin.html"; window.__XC_MODE = null; window.__XC_DATA = {"ok": true, "static": true, "profile": {"name": "Пользователь", "handle": "user", "language": "ru"}, "flags": {}, "likes": [], "bookmarks": [], "follows": [], "posts": [], "stats": {"visits": 0}};</script>
+</head>
+<body class="xc-admin">
+<header>
+  <div class="logo">X</div>
+  <h1>Админ-панель клона X</h1>
+  <span class="pill g" id="st-ok">бэкенд: локально</span>
+  <span class="pill" id="st-mode">режим: обычный</span>
+  <div class="sp"></div>
+  <a class="btn ghost sm" href="/home" style="text-decoration:none">← на сайт</a>
+  <button class="btn ghost sm" id="btn-reset">Сбросить всё</button>
+</header>
+<main>
+  <aside id="tabs"></aside>
+  <div id="view" class="panel"></div>
+</main>
+<div class="toast" id="toast">Сохранено</div>
+<script src="/assets/x/admin.js"></script>
+</body>
+</html>

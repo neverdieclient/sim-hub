@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`cca7d1c1-7cf0-44c7-bdc7-838c6bc0fac4`,e._sentryDebugIdIdentifier=`sentry-dbid-cca7d1c1-7cf0-44c7-bdc7-838c6bc0fac4`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{i as e,o as t}from"./d32858db6-c8678d08cca98.js";t();export{e as RaceForecastTray};

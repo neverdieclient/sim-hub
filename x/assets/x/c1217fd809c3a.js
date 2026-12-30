@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`1e5429b4-0eeb-4743-b942-08f83c3045dd`,e._sentryDebugIdIdentifier=`sentry-dbid-1e5429b4-0eeb-4743-b942-08f83c3045dd`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,t}from"./c2bc9a8601677.js";e();export{t as BrandPartnerReview};

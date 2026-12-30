@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`e53aace3-ccbf-4369-97a4-afee2c5660f9`,e._sentryDebugIdIdentifier=`sentry-dbid-e53aace3-ccbf-4369-97a4-afee2c5660f9`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import"./c74ad047761f1.js";import{n as e,r as t,t as n}from"./d3996cd35-c18924558a946.js";t();export{n as SF_PRO_FONT,e as XMigrationFlow};

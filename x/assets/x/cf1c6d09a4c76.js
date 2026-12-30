@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`24d9fa32-a2fb-456c-8d64-28e3e65ec057`,e._sentryDebugIdIdentifier=`sentry-dbid-24d9fa32-a2fb-456c-8d64-28e3e65ec057`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,r as t,t as n}from"./ccbf2b2b1c144.js";e();export{n as TweetResultById,t as tweetResultByRestIdQuery};

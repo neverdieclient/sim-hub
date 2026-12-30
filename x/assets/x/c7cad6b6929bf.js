@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`ccbd507b-f48a-4a04-89f1-b387f8d413ed`,e._sentryDebugIdIdentifier=`sentry-dbid-ccbd507b-f48a-4a04-89f1-b387f8d413ed`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,r as t,t as n}from"./cfae8988ae770.js";t();export{n as SpaceReportDialog,e as SpaceReportSlot};

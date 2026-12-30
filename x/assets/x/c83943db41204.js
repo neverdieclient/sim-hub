@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`d97e1065-c426-46f1-8be7-108591a74574`,e._sentryDebugIdIdentifier=`sentry-dbid-d97e1065-c426-46f1-8be7-108591a74574`)}catch{}})();import{n as e}from"./c9f20275f3069.js";var t;function n(){return(n=e((()=>{t=`https://abs.twimg.com/x-web/x-web/assets/message-catalog-marker-cbac55d204f3e.json`})))()}n();export{t as default};

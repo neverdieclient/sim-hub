@@ -92,6 +92,7 @@
 .card.zyx::after { background: linear-gradient(90deg,#8b7cff,#57d8ff); }
 .card.github::after { background: linear-gradient(90deg,#3fb950,#2f81f7); }
   .card.vk::after { background: linear-gradient(90deg,#0077ff,#4ea1ff); }
+  .card.x::after { background: linear-gradient(90deg,#1d9bf0,#7856ff); }
   .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,.2); }
   .card:hover::after { opacity: .85; }
   .card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -127,6 +128,7 @@
 .card.zyx .go { color: #b9b2ff; }
 .card.github .go { color: #7ee787; }
 .card.vk .go { color: #7fb4ff; }
+  .card.x .go { color: #1d9bf0; }
   .go svg { transition: transform .25s ease; }
   .card:hover .go svg { transform: translateX(5px); }
 
@@ -145,7 +147,7 @@
     <header>
       <div class="kicker"><i></i> Демо-проекты</div>
       <h1>Выберите <span>сайт</span></h1>
-      <p class="sub">Пять интерактивных копий популярных платформ. Всё работает в браузере — без установки и регистрации.</p>
+      <p class="sub">Интерактивные копии популярных платформ. Всё работает в браузере — без установки и регистрации.</p>
     </header>
 
     <main class="cards">
@@ -270,6 +272,24 @@
           <span class="chip">Сообщения</span>
         </div>
         <span class="go">Открыть ВКонтакте
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+      <a class="card x" href="x/">
+        <div class="card-top">
+          <span class="logo-box" style="background:#000">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </span>
+          <span class="tag">Соцсеть</span>
+        </div>
+        <h2>X</h2>
+        <p>Лента с реального X: «Для вас», «Подписки» и «Всё актуальное», живые посты с фото и видео, авто-перевод на русский, лайки, ответы и админка.</p>
+        <div class="chips">
+          <span class="chip">Лента</span>
+          <span class="chip">Авто-перевод</span>
+          <span class="chip">Админка</span>
+        </div>
+        <span class="go">Открыть X
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
       </a>

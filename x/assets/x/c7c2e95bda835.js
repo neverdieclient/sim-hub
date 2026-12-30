@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`929f3ab2-8f10-4e1a-b09f-6a6cfa4e8e5e`,e._sentryDebugIdIdentifier=`sentry-dbid-929f3ab2-8f10-4e1a-b09f-6a6cfa4e8e5e`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{a as e,i as t,n,r,t as i}from"./dc12ee60a-c6710009baa0c.js";t();export{i as SpeakerRequestStatus,n as WebrtcConnection,r as createSpaceRoom,e as selectIsMutedByAdmin};

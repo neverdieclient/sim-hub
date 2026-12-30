@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`c86aab73-b823-41ea-a742-d29177e73342`,e._sentryDebugIdIdentifier=`sentry-dbid-c86aab73-b823-41ea-a742-d29177e73342`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,t}from"./dcddc08be-c4a70429cbbf3.js";e();export{t as MiniVideoPlayerUI};

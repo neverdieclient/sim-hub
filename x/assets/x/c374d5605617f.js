@@ -1,0 +1,2 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=`Error
+    at `+import.meta.url+`:1:1`;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`9257d7ca-41d9-4a28-8ebd-9c9d9d75b52c`,e._sentryDebugIdIdentifier=`sentry-dbid-9257d7ca-41d9-4a28-8ebd-9c9d9d75b52c`)}catch{}})();import"./startup-vendor-c5eefdcbbd55c.js";import{n as e,t}from"./c25a08c968e13.js";e();export{t as FootballAthleteTray};

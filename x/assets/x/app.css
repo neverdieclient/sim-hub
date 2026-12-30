@@ -1,0 +1,86 @@
+/* X clone local overrides: theme, accent, liked state, admin panel */
+:root { --xc-accent: #1d9bf0; }
+html.xc-dark { background: #000 !important; color-scheme: dark; }
+html.xc-dim { background: #15202b !important; }
+html.xc-dark body, html.xc-dim body { background: #000; color: #e7e9ea; }
+html.xc-dim body { background: #15202b; }
+html.xc-dark [data-testid="primaryColumn"], html.xc-dim [data-testid="primaryColumn"] { background: transparent; }
+
+/* liked / bookmarked / reposted state */
+button.xc-liked svg { fill: #f91880 !important; color: #f91880 !important; }
+article.xc-hidden { display: none !important; }
+
+/* verified badge in header rows */
+.xc-badge svg { width: 18px; height: 18px; }
+
+/* accent colour for links */
+a.x-link:hover, a[href]:hover { }
+
+/* font scale */
+html.xc-large-font { font-size: 16px; }
+html.xc-xl-font { font-size: 18px; }
+
+/* hide grok entry when flag off */
+html.xc-hide-grok a[href="/i/grok"] { display: none !important; }
+
+/* announcement offset */
+.xc-announce-on body { padding-top: 36px; }
+
+/* admin panel */
+.xc-admin {
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  background: #0b0f14; color: #e7e9ea; min-height: 100vh; display: flex; flex-direction: column;
+}
+.xc-admin * { box-sizing: border-box; }
+.xc-admin header { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: #11181f; border-bottom: 1px solid #1f2a33; position: sticky; top: 0; z-index: 5; }
+.xc-admin header .logo { width: 34px; height: 34px; border-radius: 50%; background: #1d9bf0; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.xc-admin header h1 { font-size: 18px; margin: 0; }
+.xc-admin header .sp { flex: 1; }
+.xc-admin .pill { background: #1d9bf0; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
+.xc-admin .pill.g { background: #00ba7c; }
+.xc-admin .pill.r { background: #f4212e; }
+.xc-admin main { display: grid; grid-template-columns: 250px minmax(0,1fr); flex: 1; }
+.xc-admin aside { background: #0e141a; border-right: 1px solid #1f2a33; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow: auto; }
+.xc-admin aside button { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #e7e9ea; padding: 10px 12px; border-radius: 10px; cursor: pointer; font: inherit; text-align: left; width: 100%; }
+.xc-admin aside button:hover { background: #17212a; }
+.xc-admin aside button.on { background: #1d9bf0; color: #fff; }
+.xc-admin aside .cnt { margin-left: auto; opacity: .6; font-size: 11px; }
+.xc-admin section.panel { padding: 22px 26px; max-width: 1050px; }
+.xc-admin h2 { margin: 0 0 4px; font-size: 22px; }
+.xc-admin p.sub { color: #8b98a5; margin: 0 0 18px; }
+.xc-admin .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.xc-admin .card { background: #11181f; border: 1px solid #1f2a33; border-radius: 14px; padding: 14px; }
+.xc-admin .card h3 { margin: 0 0 8px; font-size: 15px; }
+.xc-admin .card small { color: #8b98a5; display: block; margin-top: 2px; }
+.xc-admin label.fld { display: block; margin-bottom: 12px; }
+.xc-admin label.fld span { display: block; color: #8b98a5; font-size: 12px; margin-bottom: 4px; }
+.xc-admin input[type=text], .xc-admin input[type=number], .xc-admin textarea, .xc-admin select {
+  width: 100%; background: #0b0f14; color: #e7e9ea; border: 1px solid #26323c; border-radius: 9px; padding: 9px 11px; font: inherit;
+}
+.xc-admin textarea { min-height: 84px; resize: vertical; }
+.xc-admin .btn { border: 0; border-radius: 999px; padding: 9px 16px; font: 700 14px inherit; cursor: pointer; background: #1d9bf0; color: #fff; }
+.xc-admin .btn:hover { filter: brightness(1.1); }
+.xc-admin .btn.ghost { background: #1f2a33; }
+.xc-admin .btn.danger { background: #f4212e; }
+.xc-admin .btn.green { background: #00ba7c; }
+.xc-admin .btn.sm { padding: 5px 11px; font-size: 12px; }
+.xc-admin .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.xc-admin .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0f14; border: 1px solid #1f2a33; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.xc-admin .tog b { font-weight: 600; }
+.xc-admin .tog small { display: block; color: #8b98a5; font-weight: 400; }
+.xc-admin .sw { width: 42px; height: 24px; border-radius: 999px; background: #26323c; position: relative; cursor: pointer; border: 0; flex: none; }
+.xc-admin .sw:after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #8b98a5; transition: .15s; }
+.xc-admin .sw.on { background: #1d9bf0; }
+.xc-admin .sw.on:after { left: 21px; background: #fff; }
+.xc-admin .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.xc-admin .chip { border: 1px solid #26323c; border-radius: 999px; padding: 6px 12px; cursor: pointer; background: #0b0f14; color: #e7e9ea; font: inherit; }
+.xc-admin .chip.on { border-color: #1d9bf0; background: #1d9bf0; color: #fff; }
+.xc-admin .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.xc-admin .stat { background: #11181f; border: 1px solid #1f2a33; border-radius: 12px; padding: 12px 16px; min-width: 120px; }
+.xc-admin .stat b { display: block; font-size: 22px; }
+.xc-admin .stat span { color: #8b98a5; font-size: 12px; }
+.xc-admin .log { font: 12px/1.5 ui-monospace, Consolas, monospace; background: #0b0f14; border: 1px solid #1f2a33; border-radius: 10px; padding: 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+.xc-admin .toast { position: fixed; right: 20px; bottom: 20px; background: #00ba7c; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; }
+.xc-admin .toast.show { opacity: 1; }
+.xc-admin .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .xc-admin main { grid-template-columns: 1fr; } .xc-admin aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; } .xc-admin .split { grid-template-columns: 1fr; } }
