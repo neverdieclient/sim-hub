@@ -350,6 +350,16 @@
     if (location.hash) { var t = location.hash.slice(1); if (TABS.some(function (x) { return x[0] === t; })) tab = t; }
   }
 
+  
+  // ---- offline fallback (static GitHub Pages build): no backend -> local store via fetch shim
+  function __xcLocalState() {
+    try { if (window.XC && window.XC.state) return window.XC.state; } catch (e) {}
+    return { profile: { name: "Пользователь", handle: "user", language: "ru", followers: 0, following: 0, theme: "light", accent: "blue", font_scale: "normal" }, posts: [], likes: [], bookmarks: [], reposts: [], follows: [], muted: [], blocked: [], deleted: [], pinned: [], banned: [], logs: [], stats: { visits: 0, actions: 0, posts: 0, likes: 0, follows: 0 }, flags: {}, announcement: { text: "", enabled: false } };
+  }
+  window.__xcAdminInit = function (st) { if (st) state = st; render(); };
+  try { window.addEventListener("xc-admin-change", function () { if (state) { render(); } }); } catch (e) {}
+  if (!state && (!location.pathname || location.protocol === "file:" || /(^|\/)admin\.html$/.test(location.pathname))) { state = __xcLocalState(); try { render(); } catch (e) { console.error("xc admin boot:", e); } }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
