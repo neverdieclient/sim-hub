@@ -30,5 +30,331 @@
 </main>
 <div class="toast" id="toast">Сохранено</div>
 <script src="assets/x/admin.js"></script>
+<script id="xc-admin-static" data-xc-admin="1">
+/* X admin panel - static (GitHub Pages) build. Original admin.js + offline state store. */
+(function () {
+  "use strict";
+  if (window.__xcAdminStatic) return;
+  window.__xcAdminStatic = true;
+  var KEY = "xc_admin_state_v1";
+  var SRC = "./assets/x/admin.js";
+  var DEFAULT = {
+    profile: { name: "zyx-team", handle: "zyxteam1", bio: "", location: "Стокгольм, Швеция", website: "", avatar: "", banner: "",
+      joined: "декабрь 2026", birth: "29 декабря 1997", verified: false, affiliate: "", gold: false, premium: false, premium_plus: false,
+      verified_org: false, locked: false, protected: false, followers: 0, following: 0, theme: "light", accent: "blue",
+      font_scale: "normal", reduce_motion: false, high_contrast: false, sidebar_labels: true, protected_tweets: false,
+      hide_counts: false, language: "ru", rank: "", timezone: "UTC+1", pinned_post: "", last_login: "" },
+    posts: [], likes: [], bookmarks: [], reposts: [], follows: [], muted: [], blocked: [], deleted: [], pinned: [], banned: [],
+    logs: [], stats: { visits: 0, actions: 0, posts: 0, likes: 0, follows: 0 },
+    flags: { slow_mode: false, read_only: false, maintenance: false, verified_only: false, reg_date: false, age_gate: 0,
+      auto_translate: true, show_ads: true, show_grok: true, show_trends: true, show_suggestions: true, show_news: true },
+    announcement: { text: "", enabled: false }
+  };
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function merge(dst, src) {
+    for (var k in src) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === "object" && !Array.isArray(dst[k])) merge(dst[k], src[k]);
+      else dst[k] = src[k];
+    }
+    return dst;
+  }
+  function defaults() { return merge(clone(DEFAULT), clone(window.__XC_ADMIN_DEFAULT || {})); }
+  function load() {
+    var base = defaults();
+    try {
+      var raw = localStorage.getItem(KEY) || localStorage.getItem("xc_admin_state");
+      if (raw) merge(base, JSON.parse(raw));
+    } catch (e) {}
+    return base;
+  }
+  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function log(st, text) {
+    var d = new Date();
+    var t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+    st.logs = st.logs || [];
+    st.logs.unshift({ t: t, text: text });
+    st.logs = st.logs.slice(0, 80);
+    st.stats = st.stats || {};
+    st.stats.actions = (st.stats.actions || 0) + 1;
+  }
+  function handle(st, data) {
+    var act = data.action, p = st.profile, res = { ok: true };
+    if (act === "set_profile") { var f = data.fields || {}; for (var k in f) { if (k in p) p[k] = f[k]; } log(st, "профиль обновлён: " + Object.keys(f).join(", ")); }
+    else if (act === "toggle_verified") { p.verified = !p.verified; p.affiliate = p.verified ? (data.affiliate || "") : ""; p.gold = p.gold && p.verified; log(st, "галочка: " + (p.verified ? "вкл" : "выкл")); }
+    else if (act === "toggle_gold") { p.gold = !p.gold; p.verified = p.verified || p.gold; log(st, "золотая галочка: " + (p.gold ? "вкл" : "выкл")); }
+    else if (act === "toggle_premium") { p.premium = !p.premium; log(st, "премиум: " + (p.premium ? "вкл" : "выкл")); }
+    else if (act === "toggle_premium_plus") { p.premium_plus = !p.premium_plus; p.premium = p.premium_plus || p.premium; log(st, "премиум+: " + (p.premium_plus ? "вкл" : "выкл")); }
+    else if (act === "toggle_org") { p.verified_org = !p.verified_org; p.verified = p.verified || p.verified_org; log(st, "организация: " + (p.verified_org ? "вкл" : "выкл")); }
+    else if (act === "toggle_protected") { p.protected = !p.protected; log(st, "закрытый аккаунт: " + (p.protected ? "вкл" : "выкл")); }
+    else if (act === "toggle_locked") { p.locked = !p.locked; log(st, "аккаунт заблокирован: " + (p.locked ? "да" : "нет")); }
+    else if (act === "set_theme") { p.theme = data.value || "light"; log(st, "тема: " + p.theme); }
+    else if (act === "set_accent") { p.accent = data.value || "blue"; log(st, "акцент: " + p.accent); }
+    else if (act === "set_font_scale") { p.font_scale = data.value || "normal"; log(st, "размер шрифта: " + p.font_scale); }
+    else if (act === "toggle_setting") {
+      var key = data.key;
+      if (key in p && typeof p[key] === "boolean") { p[key] = !p[key]; log(st, key + ": " + (p[key] ? "вкл" : "выкл")); }
+      else if (st.flags && key in st.flags) { st.flags[key] = !st.flags[key]; log(st, key + ": " + (st.flags[key] ? "вкл" : "выкл")); }
+    }
+    else if (act === "set_setting") { var sk = data.key; if (sk in p) p[sk] = data.value; else if (st.flags && sk in st.flags) st.flags[sk] = data.value; log(st, sk + " = " + data.value); }
+    else if (act === "set_stat") { var stk = data.key; if (stk === "followers" || stk === "following") { var n = parseInt(data.value, 10); if (!isNaN(n)) p[stk] = Math.max(0, n); log(st, stk + " = " + p[stk]); } }
+    else if (act === "add_post") {
+      var post = { id: "local-" + Math.random().toString(16).slice(2, 12), text: String(data.text || "").trim(), media: data.media || "", created: Date.now() / 1000, likes: 0, reposts: 0, replies: 0, pinned: !!data.pinned };
+      if (post.text || post.media) { st.posts.unshift(post); st.stats.posts = (st.stats.posts || 0) + 1; if (post.pinned) st.pinned.push(post.id); log(st, "создан пост: " + post.text.slice(0, 40)); }
+    }
+    else if (act === "delete_post") { st.posts = st.posts.filter(function (x) { return x.id !== data.id; }); log(st, "пост удалён: " + data.id); }
+    else if (act === "pin_post") {
+      var i = st.pinned.indexOf(data.id);
+      if (i >= 0) st.pinned.splice(i, 1); else st.pinned.push(data.id);
+      st.posts.forEach(function (x) { if (x.id === data.id) x.pinned = st.pinned.indexOf(x.id) >= 0; });
+      log(st, "закреп: " + data.id);
+    }
+    else if (act === "toggle_like") { var li = st.likes.indexOf(data.id); if (li >= 0) st.likes.splice(li, 1); else { st.likes.push(data.id); st.stats.likes = (st.stats.likes || 0) + 1; } log(st, "лайк: " + data.id); }
+    else if (act === "toggle_bookmark") { var bi = st.bookmarks.indexOf(data.id); if (bi >= 0) st.bookmarks.splice(bi, 1); else st.bookmarks.push(data.id); log(st, "закладка: " + data.id); }
+    else if (act === "toggle_follow") { var fi = st.follows.indexOf(data.handle); if (fi >= 0) st.follows.splice(fi, 1); else { st.follows.push(data.handle); st.stats.follows = (st.stats.follows || 0) + 1; } log(st, "подписка: " + data.handle); }
+    else if (act === "toggle_mute") { var mi = st.muted.indexOf(data.handle); if (mi >= 0) st.muted.splice(mi, 1); else st.muted.push(data.handle); log(st, "мьют: " + data.handle); }
+    else if (act === "toggle_block") { var bki = st.blocked.indexOf(data.handle); if (bki >= 0) st.blocked.splice(bki, 1); else st.blocked.push(data.handle); log(st, "блок: " + data.handle); }
+    else if (act === "clear_feed") { st.deleted = Array.isArray(data.ids) ? data.ids.slice() : []; log(st, "очистка ленты: " + st.deleted.length); }
+    else if (act === "set_announcement") { st.announcement = { text: data.text || "", enabled: !!data.enabled }; log(st, "объявление: " + String(st.announcement.text).slice(0, 40)); }
+    else if (act === "import_state") { var imp = data.state || {}; st = merge(defaults(), imp); log(st, "импорт состояния"); }
+    else if (act === "reset" || act === "reset_pure") { st = defaults(); if (act === "reset") log(st, "сброс состояния — всё по умолчанию"); }
+    else { log(st, "действие: " + act); }
+    save(st);
+    res.state = st;
+    window.dispatchEvent(new Event("xc-admin-change"));
+    return Promise.resolve(res);
+  }
+  function json(data) {
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); }, text: function () { return Promise.resolve(JSON.stringify(data)); } });
+  }
+  window.fetch = function (url, opts) {
+    var u = String(url == null ? "" : url);
+    if (u.indexOf("./api/local") !== 0 && u.indexOf("api/local") !== 0 && u.indexOf("/api/local") !== 0) return window.__xcRealFetch(url, opts);
+    var body = null;
+    try { body = JSON.parse((opts && opts.body) || "{}"); } catch (e) { body = {}; }
+    if (body && body.action) return handle(load(), body);
+    return json(load());
+  };
+  var XHR = window.XMLHttpRequest;
+  if (XHR) {
+    var origOpen = XHR.prototype.open, origSend = XHR.prototype.send;
+    XHR.prototype.open = function (method, url) { this.__xcAdmin = /(^|\/)api\/local(\.json)?$/.test(String(url || "")); return origOpen.apply(this, arguments); };
+    XHR.prototype.send = function (body) {
+      if (!this.__xcAdmin) return origSend.apply(this, arguments);
+      var xhr = this, data = null;
+      try { data = JSON.parse(body || "{}"); } catch (e) { data = {}; }
+      var p = (data && data.action) ? handle(load(), data) : json(load());
+      p.then(function (res) {
+        try {
+          Object.defineProperty(xhr, "readyState", { value: 4 }); Object.defineProperty(xhr, "status", { value: 200 });
+          Object.defineProperty(xhr, "responseText", { value: JSON.stringify(res) }); Object.defineProperty(xhr, "response", { value: JSON.stringify(res) });
+        } catch (e) {}
+        try { xhr.onreadystatechange && xhr.onreadystatechange(); } catch (e) {}
+        try { xhr.onload && xhr.onload(); } catch (e) {}
+      });
+      return undefined;
+    };
+  }
+  // load the original admin panel code from a static file (works on file:// and any sub-path)
+  try {
+    var x = new XHR();
+    origOpen.call(x, "GET", SRC, true);
+    origSend.call(x);
+    x.onload = function () {
+      var code = x.responseText || "";
+      if (code) { try { (new Function(code))(); } catch (e) { console.error("xc admin:", e); } }
+    };
+    x.onerror = function () { console.error("xc admin: can't load " + SRC); };
+  } catch (e) { console.error("xc admin loader:", e); }
+})();
+</script>
+
+<script id="xc-sections" data-xc-sections="1">
+/* X clone - static build: sidebar sections that have no snapshot page (Chat, Calls, Grok, History,
+   Creator Studio, Articles, Premium, ...) open an in-page view instead of navigating to a 404.
+   Also: search / profile / other links stay inside the build. */
+(function () {
+  "use strict";
+  if (window.__xcSections) return;
+  window.__xcSections = true;
+
+  var SECTIONS = {
+    "/i/chat": { icon: "💬", title: "Чат", sub: "Личные сообщения, группы и боты" },
+    "/i/calls": { icon: "📞", title: "Звонки", sub: "История звонков" },
+    "/i/grok": { icon: "🤖", title: "Grok", sub: "ИИ-помощник X (демо)" },
+    "/i/history": { icon: "🕘", title: "История", sub: "Недавно просмотренное" },
+    "/i/jf/creators/studio": { icon: "🎬", title: "Студия автора", sub: "Инструменты для авторов" },
+    "/compose/articles": { icon: "📝", title: "Статьи", sub: "Длинные публикации" },
+    "/compose/post": { icon: "✍️", title: "Опубликовать", sub: "Новый пост" },
+    "/i/premium_sign_up": { icon: "★", title: "Премиум", sub: "X Premium — подписка и возможности" },
+    "/i/connect_people": { icon: "👥", title: "Подписки", sub: "Кого почитать" },
+    "/i/keyboard_shortcuts": { icon: "⌨️", title: "Горячие клавиши", sub: "Клавиатурные сокращения" },
+    "/i/flow/login": { icon: "👤", title: "Вход", sub: "Вход в аккаунт" }
+  };
+  var ALIAS = { "/i/premium": "/i/premium_sign_up" };
+  var PAGES = { "/home": "index.html", "/": "index.html", "/explore": "explore.html", "/notifications": "notifications.html",
+    "/zyxteam1": "profile.html", "/login": "login.html", "/admin": "admin.html", "/i/admin": "admin.html",
+    "/settings": "settings.html", "/i/settings": "settings.html", "/index.html": "index.html" };
+
+  function pathOf(h) { return String(h || "").split("?")[0].split("#")[0]; }
+  function keyFor(h) { var p = pathOf(h); return ALIAS[p] || p; }
+
+  function css() {
+    if (document.getElementById("xc-sections-css")) return;
+    var s = document.createElement("style");
+    s.id = "xc-sections-css";
+    s.textContent = "#xc-panel{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:56px 16px;overflow:auto}" +
+      "#xc-panel-box{width:100%;max-width:560px;background:var(--x-bg-color,#fff);color:var(--x-text-primary,#0f1419);border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.4);overflow:hidden}" +
+      "#xc-panel-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid var(--x-border-color,#eff3f4);font-weight:700;font-size:17px}" +
+      "#xc-panel-close{background:none;border:0;font-size:20px;cursor:pointer;color:inherit;width:34px;height:34px;border-radius:50%}" +
+      "#xc-panel-close:hover{background:rgba(127,127,127,.15)}" +
+      "#xc-panel-body{padding:16px;font-size:15px;line-height:1.45}" +
+      ".xc-panel-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.07);margin-bottom:8px}" +
+      ".xc-panel-item .ic{font-size:22px;width:34px;text-align:center}" +
+      ".xc-panel-item .tt{font-weight:700}.xc-panel-item .ss{color:#71767b;font-size:13px}" +
+      ".xc-panel-btn{display:inline-block;margin-top:10px;background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;text-decoration:none}" +
+      ".xc-panel-btn.ghost{background:rgba(127,127,127,.15);color:inherit}" +
+      ".xc-panel-btn:hover{filter:brightness(1.08)}";
+    document.head.appendChild(s);
+  }
+
+  function ensure() {
+    if (document.getElementById("xc-panel")) return;
+    css();
+    var d = document.createElement("div");
+    d.id = "xc-panel"; d.style.display = "none";
+    d.innerHTML = '<div id="xc-panel-box"><div id="xc-panel-head"><button id="xc-panel-close" aria-label="Закрыть">✕</button><span id="xc-panel-title"></span></div><div id="xc-panel-body"></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) close(); });
+    d.querySelector("#xc-panel-close").addEventListener("click", close);
+  }
+  function close() { var d = document.getElementById("xc-panel"); if (d) d.style.display = "none"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} window.dispatchEvent(new Event("xc-panel-close")); }
+  window.__xcClosePanel = close;
+
+  function state() { try { return (window.XC && window.XC.state) || null; } catch (e) { return null; } }
+  function profile() { var s = state(); return (s && s.profile) || {}; }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]); }); }
+  function fmt(n) { n = +n || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".0", "") + " млн"; if (n >= 1e3) return (n / 1e3).toFixed(1).replace(".0", "") + " тыс."; return String(n); }
+
+  function rowsFor(key) {
+    var p = profile(), s = state();
+    var follow = (s && s.follows) || [];
+    if (key === "/i/connect_people") {
+      var sugs = [["Edison1HQ", "Edison HQ", "Бизнес · Технологии"], ["thegreatest_sv", "TheGreatest", "Новости"], ["akarixbt", "Akari", "Крипто"], ["AISimplifyX", "AI Simplify", "ИИ"], ["YahooFinance", "Yahoo Finance", "Финансы"]];
+      return sugs.map(function (x) {
+        var on = follow.indexOf(x[0]) >= 0;
+        return '<div class="xc-panel-item"><div class="ic" style="width:38px;height:38px;border-radius:50%;background:#1d9bf0;color:#fff;display:grid;place-items:center;font-weight:700">' + esc(x[1][0]) + '</div><div style="flex:1;min-width:0"><div class="tt">' + esc(x[1]) + '</div><div class="ss">@' + esc(x[0]) + ' · ' + esc(x[2]) + '</div></div><button class="xc-panel-btn' + (on ? " ghost" : "") + '" data-xc-follow="' + esc(x[0]) + '">' + (on ? "Вы подписаны" : "Подписаться") + '</button></div>';
+      }).join("");
+    }
+    if (key === "/i/chat") {
+      var names = [["Команда X", "Добро пожаловать в клон X!"], ["Edison HQ", "Спасибо за подписку"], ["Grok", "Чем могу помочь?"]];
+      return names.map(function (x) { return '<div class="xc-panel-item"><div class="ic">💬</div><div style="flex:1;min-width:0"><div class="tt">' + esc(x[0]) + '</div><div class="ss">' + esc(x[1]) + '</div></div><span class="ss">сейчас</span></div>'; }).join("");
+    }
+    if (key === "/i/calls") return '<div class="xc-panel-item"><div class="ic">📞</div><div class="tt">Звонков пока не было</div></div>';
+    if (key === "/i/history") return '<div class="xc-panel-item"><div class="ic">🕘</div><div class="tt">История пуста</div><div class="ss">Здесь появятся посты, которые вы открывали.</div></div>';
+    if (key === "/i/grok") {
+      return '<p>Grok — ИИ-помощник X. В клоне он работает в демо-режиме.</p><div class="xc-panel-item"><div class="ic">🤖</div><div class="tt">Задайте вопрос</div></div><textarea id="xc-grok-in" placeholder="Спросите Grok…" style="width:100%;min-height:80px;border-radius:12px;border:1px solid #2f3336;padding:10px;background:transparent;color:inherit;font:inherit"></textarea><button class="xc-panel-btn" id="xc-grok-go">Спросить</button><div id="xc-grok-out" class="ss" style="margin-top:10px"></div>';
+    }
+    if (key === "/i/premium_sign_up") {
+      var on = !!p.premium;
+      return '<div class="xc-panel-item"><div class="ic">★</div><div><div class="tt">X Premium</div><div class="ss">Синяя галочка, расширенные посты, меньше рекламы</div></div></div>' +
+        '<div class="xc-panel-item"><div class="ic">✨</div><div><div class="tt">Premium+</div><div class="ss">Без рекламы, Grok, расширенный ранжир</div></div></div>' +
+        '<button class="xc-panel-btn" id="xc-premium-go">' + (on ? "Вы подписаны ✓ (отключить)" : "Подписаться на Премиум") + '</button>';
+    }
+    if (key === "/i/jf/creators/studio") return '<div class="xc-panel-item"><div class="ic">🎬</div><div><div class="tt">Студия автора</div><div class="ss">Аналитика, монетизация и инструменты для авторов</div></div></div><div class="xc-panel-item"><div class="ic">📈</div><div><div class="tt">Просмотры постов</div><div class="ss">' + fmt(p.followers || 0) + ' подписчиков</div></div></div>';
+    if (key === "/compose/articles") return '<div class="xc-panel-item"><div class="ic">📝</div><div><div class="tt">Статьи</div><div class="ss">Пишите длинные статьи и публикуйте их в профиле</div></div></div><a class="xc-panel-btn" href="index.html">На главную</a>';
+    if (key === "/compose/post") return '<div class="xc-panel-item"><div class="ic">✍️</div><div><div class="tt">Новый пост</div><div class="ss">Закройте окно и напишите пост в поле «Что происходит?» на главной</div></div></div><a class="xc-panel-btn" href="index.html">К композеру</a>';
+    if (key === "/i/keyboard_shortcuts") {
+      var ks = [["n", "Новый пост"], ["/", "Поиск"], ["g h", "Главная"], ["g p", "Профиль"], ["j", "Следующий пост"], ["k", "Предыдущий пост"], [".", "Топ-твиты"], ["l", "Лайк"], ["r", "Ответ"]];
+      return ks.map(function (x) { return '<div class="xc-panel-item"><div class="tt" style="min-width:70px">' + esc(x[0]) + '</div><div class="ss">' + esc(x[1]) + '</div></div>'; }).join("");
+    }
+    return "";
+  }
+
+  function wire(body, key) {
+    var f = body.querySelectorAll("[data-xc-follow]");
+    Array.prototype.forEach.call(f, function (b) {
+      b.addEventListener("click", function () {
+        var h = b.getAttribute("data-xc-follow");
+        if (window.XC && window.XC.call) window.XC.call("toggle_follow", { handle: h });
+        var on = b.textContent.indexOf("Вы подписаны") < 0;
+        b.textContent = on ? "Вы подписаны" : "Подписаться"; b.className = "xc-panel-btn" + (on ? " ghost" : "");
+      });
+    });
+    if (key === "/i/premium_sign_up") {
+      var g = body.querySelector("#xc-premium-go");
+      if (g) g.addEventListener("click", function () { if (window.XC && window.XC.call) window.XC.call("toggle_premium", {}); setTimeout(function () { open(key); }, 200); });
+    }
+    if (key === "/i/grok") {
+      var go = body.querySelector("#xc-grok-go"), inp = body.querySelector("#xc-grok-in"), out = body.querySelector("#xc-grok-out");
+      if (go) go.addEventListener("click", function () {
+        var q = (inp.value || "").trim(); if (!q) return;
+        out.textContent = "Grok (демо): интересный вопрос — «" + q + "». В полной версии здесь будет ответ ИИ.";
+      });
+    }
+  }
+
+  function open(key) {
+    ensure();
+    var info = SECTIONS[key] || { icon: "•", title: key, sub: "" };
+    var d = document.getElementById("xc-panel");
+    d.querySelector("#xc-panel-title").textContent = info.icon + " " + info.title;
+    var body = d.querySelector("#xc-panel-body");
+    body.innerHTML = '<div class="ss" style="color:#71767b;margin-bottom:10px">' + esc(info.sub) + '</div>' + rowsFor(key);
+    wire(body, key);
+    d.style.display = "flex";
+    document.documentElement.style.setProperty("overflow", "hidden", "important");
+    var unhide = function () { d.style.display = "none"; document.documentElement.style.setProperty("overflow", "visible", "important"); };
+    var onClose = function () { document.removeEventListener("xc-panel-close", onClose); };
+    document.addEventListener("xc-panel-close", onClose);
+  }
+  window.__xcOpenSection = open;
+
+  function isPlainLeftClick(ev) { return !(ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey); }
+
+  // capture phase on document: runs before the app's own handlers (initNav installViewerLinks...)
+  document.addEventListener("click", function (ev) {
+    if (!isPlainLeftClick(ev)) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    var h = a.getAttribute("href") || "";
+    if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0) return;
+    if (h.indexOf("/assets/") === 0 || h.indexOf("/sim-hub") === 0 || h.indexOf("/status/") === 0 || h.indexOf("/i/article") === 0) return;
+    var p = pathOf(h);
+    var k = keyFor(h);
+    if (SECTIONS[k]) { ev.preventDefault(); ev.stopPropagation(); open(k); return; }
+    if (PAGES[p]) {
+      ev.preventDefault(); ev.stopPropagation();
+      var q = h.indexOf("?") >= 0 ? h.slice(h.indexOf("?")) : "";
+      window.location.href = PAGES[p] + q;
+      return;
+    }
+    // profile pages: /<handle> and /<handle>/... -> profile.html (own handle) or home
+    ev.preventDefault(); ev.stopPropagation();
+    window.location.href = "profile.html";
+  }, true);
+
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+
+  function rewrite() {
+    try {
+      var as = document.querySelectorAll("a[href]");
+      Array.prototype.forEach.call(as, function (a) {
+        var h = a.getAttribute("href") || "";
+        if (h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("/assets/") === 0 || h.indexOf("/sim-hub") === 0) return;
+        a.setAttribute("data-xc-orig", h);
+        var p = pathOf(h);
+        if (SECTIONS[keyFor(h)] || !PAGES[p]) a.setAttribute("href", "index.html");
+        else a.setAttribute("href", PAGES[p] + h.slice(p.length));
+      });
+    } catch (e) {}
+  }
+  window.__xcRewriteLinks = rewrite;
+
+  function boot() { rewrite(); setTimeout(rewrite, 150); setTimeout(rewrite, 800); setTimeout(rewrite, 2000); setTimeout(rewrite, 4000); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+
 </body>
 </html>
