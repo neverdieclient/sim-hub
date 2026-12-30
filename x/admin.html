@@ -29,145 +29,10 @@
   <div id="view" class="panel"></div>
 </main>
 <div class="toast" id="toast">Сохранено</div>
-<script src="assets/x/admin.js"></script>
-<script id="xc-admin-static" data-xc-admin="1">
-/* X admin panel - static (GitHub Pages) build. Original admin.js + offline state store. */
-(function () {
-  "use strict";
-  if (window.__xcAdminStatic) return;
-  window.__xcAdminStatic = true;
-  var KEY = "xc_admin_state_v1";
-  var SRC = "./assets/x/admin.js";
-  var DEFAULT = {
-    profile: { name: "zyx-team", handle: "zyxteam1", bio: "", location: "Стокгольм, Швеция", website: "", avatar: "", banner: "",
-      joined: "декабрь 2026", birth: "29 декабря 1997", verified: false, affiliate: "", gold: false, premium: false, premium_plus: false,
-      verified_org: false, locked: false, protected: false, followers: 0, following: 0, theme: "light", accent: "blue",
-      font_scale: "normal", reduce_motion: false, high_contrast: false, sidebar_labels: true, protected_tweets: false,
-      hide_counts: false, language: "ru", rank: "", timezone: "UTC+1", pinned_post: "", last_login: "" },
-    posts: [], likes: [], bookmarks: [], reposts: [], follows: [], muted: [], blocked: [], deleted: [], pinned: [], banned: [],
-    logs: [], stats: { visits: 0, actions: 0, posts: 0, likes: 0, follows: 0 },
-    flags: { slow_mode: false, read_only: false, maintenance: false, verified_only: false, reg_date: false, age_gate: 0,
-      auto_translate: true, show_ads: true, show_grok: true, show_trends: true, show_suggestions: true, show_news: true },
-    announcement: { text: "", enabled: false }
-  };
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function merge(dst, src) {
-    for (var k in src) {
-      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
-      if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === "object" && !Array.isArray(dst[k])) merge(dst[k], src[k]);
-      else dst[k] = src[k];
-    }
-    return dst;
-  }
-  function defaults() { return merge(clone(DEFAULT), clone(window.__XC_ADMIN_DEFAULT || {})); }
-  function load() {
-    var base = defaults();
-    try {
-      var raw = localStorage.getItem(KEY) || localStorage.getItem("xc_admin_state");
-      if (raw) merge(base, JSON.parse(raw));
-    } catch (e) {}
-    return base;
-  }
-  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  function log(st, text) {
-    var d = new Date();
-    var t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
-    st.logs = st.logs || [];
-    st.logs.unshift({ t: t, text: text });
-    st.logs = st.logs.slice(0, 80);
-    st.stats = st.stats || {};
-    st.stats.actions = (st.stats.actions || 0) + 1;
-  }
-  function handle(st, data) {
-    var act = data.action, p = st.profile, res = { ok: true };
-    if (act === "set_profile") { var f = data.fields || {}; for (var k in f) { if (k in p) p[k] = f[k]; } log(st, "профиль обновлён: " + Object.keys(f).join(", ")); }
-    else if (act === "toggle_verified") { p.verified = !p.verified; p.affiliate = p.verified ? (data.affiliate || "") : ""; p.gold = p.gold && p.verified; log(st, "галочка: " + (p.verified ? "вкл" : "выкл")); }
-    else if (act === "toggle_gold") { p.gold = !p.gold; p.verified = p.verified || p.gold; log(st, "золотая галочка: " + (p.gold ? "вкл" : "выкл")); }
-    else if (act === "toggle_premium") { p.premium = !p.premium; log(st, "премиум: " + (p.premium ? "вкл" : "выкл")); }
-    else if (act === "toggle_premium_plus") { p.premium_plus = !p.premium_plus; p.premium = p.premium_plus || p.premium; log(st, "премиум+: " + (p.premium_plus ? "вкл" : "выкл")); }
-    else if (act === "toggle_org") { p.verified_org = !p.verified_org; p.verified = p.verified || p.verified_org; log(st, "организация: " + (p.verified_org ? "вкл" : "выкл")); }
-    else if (act === "toggle_protected") { p.protected = !p.protected; log(st, "закрытый аккаунт: " + (p.protected ? "вкл" : "выкл")); }
-    else if (act === "toggle_locked") { p.locked = !p.locked; log(st, "аккаунт заблокирован: " + (p.locked ? "да" : "нет")); }
-    else if (act === "set_theme") { p.theme = data.value || "light"; log(st, "тема: " + p.theme); }
-    else if (act === "set_accent") { p.accent = data.value || "blue"; log(st, "акцент: " + p.accent); }
-    else if (act === "set_font_scale") { p.font_scale = data.value || "normal"; log(st, "размер шрифта: " + p.font_scale); }
-    else if (act === "toggle_setting") {
-      var key = data.key;
-      if (key in p && typeof p[key] === "boolean") { p[key] = !p[key]; log(st, key + ": " + (p[key] ? "вкл" : "выкл")); }
-      else if (st.flags && key in st.flags) { st.flags[key] = !st.flags[key]; log(st, key + ": " + (st.flags[key] ? "вкл" : "выкл")); }
-    }
-    else if (act === "set_setting") { var sk = data.key; if (sk in p) p[sk] = data.value; else if (st.flags && sk in st.flags) st.flags[sk] = data.value; log(st, sk + " = " + data.value); }
-    else if (act === "set_stat") { var stk = data.key; if (stk === "followers" || stk === "following") { var n = parseInt(data.value, 10); if (!isNaN(n)) p[stk] = Math.max(0, n); log(st, stk + " = " + p[stk]); } }
-    else if (act === "add_post") {
-      var post = { id: "local-" + Math.random().toString(16).slice(2, 12), text: String(data.text || "").trim(), media: data.media || "", created: Date.now() / 1000, likes: 0, reposts: 0, replies: 0, pinned: !!data.pinned };
-      if (post.text || post.media) { st.posts.unshift(post); st.stats.posts = (st.stats.posts || 0) + 1; if (post.pinned) st.pinned.push(post.id); log(st, "создан пост: " + post.text.slice(0, 40)); }
-    }
-    else if (act === "delete_post") { st.posts = st.posts.filter(function (x) { return x.id !== data.id; }); log(st, "пост удалён: " + data.id); }
-    else if (act === "pin_post") {
-      var i = st.pinned.indexOf(data.id);
-      if (i >= 0) st.pinned.splice(i, 1); else st.pinned.push(data.id);
-      st.posts.forEach(function (x) { if (x.id === data.id) x.pinned = st.pinned.indexOf(x.id) >= 0; });
-      log(st, "закреп: " + data.id);
-    }
-    else if (act === "toggle_like") { var li = st.likes.indexOf(data.id); if (li >= 0) st.likes.splice(li, 1); else { st.likes.push(data.id); st.stats.likes = (st.stats.likes || 0) + 1; } log(st, "лайк: " + data.id); }
-    else if (act === "toggle_bookmark") { var bi = st.bookmarks.indexOf(data.id); if (bi >= 0) st.bookmarks.splice(bi, 1); else st.bookmarks.push(data.id); log(st, "закладка: " + data.id); }
-    else if (act === "toggle_follow") { var fi = st.follows.indexOf(data.handle); if (fi >= 0) st.follows.splice(fi, 1); else { st.follows.push(data.handle); st.stats.follows = (st.stats.follows || 0) + 1; } log(st, "подписка: " + data.handle); }
-    else if (act === "toggle_mute") { var mi = st.muted.indexOf(data.handle); if (mi >= 0) st.muted.splice(mi, 1); else st.muted.push(data.handle); log(st, "мьют: " + data.handle); }
-    else if (act === "toggle_block") { var bki = st.blocked.indexOf(data.handle); if (bki >= 0) st.blocked.splice(bki, 1); else st.blocked.push(data.handle); log(st, "блок: " + data.handle); }
-    else if (act === "clear_feed") { st.deleted = Array.isArray(data.ids) ? data.ids.slice() : []; log(st, "очистка ленты: " + st.deleted.length); }
-    else if (act === "set_announcement") { st.announcement = { text: data.text || "", enabled: !!data.enabled }; log(st, "объявление: " + String(st.announcement.text).slice(0, 40)); }
-    else if (act === "import_state") { var imp = data.state || {}; st = merge(defaults(), imp); log(st, "импорт состояния"); }
-    else if (act === "reset" || act === "reset_pure") { st = defaults(); if (act === "reset") log(st, "сброс состояния — всё по умолчанию"); }
-    else { log(st, "действие: " + act); }
-    save(st);
-    res.state = st;
-    window.dispatchEvent(new Event("xc-admin-change"));
-    return Promise.resolve(res);
-  }
-  function json(data) {
-    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); }, text: function () { return Promise.resolve(JSON.stringify(data)); } });
-  }
-  window.fetch = function (url, opts) {
-    var u = String(url == null ? "" : url);
-    if (u.indexOf("./api/local") !== 0 && u.indexOf("api/local") !== 0 && u.indexOf("/api/local") !== 0) return window.__xcRealFetch(url, opts);
-    var body = null;
-    try { body = JSON.parse((opts && opts.body) || "{}"); } catch (e) { body = {}; }
-    if (body && body.action) return handle(load(), body);
-    return json(load());
-  };
-  var XHR = window.XMLHttpRequest;
-  if (XHR) {
-    var origOpen = XHR.prototype.open, origSend = XHR.prototype.send;
-    XHR.prototype.open = function (method, url) { this.__xcAdmin = /(^|\/)api\/local(\.json)?$/.test(String(url || "")); return origOpen.apply(this, arguments); };
-    XHR.prototype.send = function (body) {
-      if (!this.__xcAdmin) return origSend.apply(this, arguments);
-      var xhr = this, data = null;
-      try { data = JSON.parse(body || "{}"); } catch (e) { data = {}; }
-      var p = (data && data.action) ? handle(load(), data) : json(load());
-      p.then(function (res) {
-        try {
-          Object.defineProperty(xhr, "readyState", { value: 4 }); Object.defineProperty(xhr, "status", { value: 200 });
-          Object.defineProperty(xhr, "responseText", { value: JSON.stringify(res) }); Object.defineProperty(xhr, "response", { value: JSON.stringify(res) });
-        } catch (e) {}
-        try { xhr.onreadystatechange && xhr.onreadystatechange(); } catch (e) {}
-        try { xhr.onload && xhr.onload(); } catch (e) {}
-      });
-      return undefined;
-    };
-  }
-  // load the original admin panel code from a static file (works on file:// and any sub-path)
-  try {
-    var x = new XHR();
-    origOpen.call(x, "GET", SRC, true);
-    origSend.call(x);
-    x.onload = function () {
-      var code = x.responseText || "";
-      if (code) { try { (new Function(code))(); } catch (e) { console.error("xc admin:", e); } }
-    };
-    x.onerror = function () { console.error("xc admin: can't load " + SRC); };
-  } catch (e) { console.error("xc admin loader:", e); }
-})();
-</script>
+
+
+
+
 
 <script id="xc-sections" data-xc-sections="1">
 /* X clone - static build: sidebar sections that have no snapshot page (Chat, Calls, Grok, History,
@@ -355,6 +220,145 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 </script>
+<script id="xc-admin-static" data-xc-admin="1">
+/* X admin panel - static (GitHub Pages) build. Original admin.js + offline state store. */
+(function () {
+  "use strict";
+  if (window.__xcAdminStatic) return;
+  window.__xcAdminStatic = true;
+  var KEY = "xc_admin_state_v1";
+  var SRC = "./assets/x/admin.js";
+  var DEFAULT = {
+    profile: { name: "zyx-team", handle: "zyxteam1", bio: "", location: "Стокгольм, Швеция", website: "", avatar: "", banner: "",
+      joined: "декабрь 2026", birth: "29 декабря 1997", verified: false, affiliate: "", gold: false, premium: false, premium_plus: false,
+      verified_org: false, locked: false, protected: false, followers: 0, following: 0, theme: "light", accent: "blue",
+      font_scale: "normal", reduce_motion: false, high_contrast: false, sidebar_labels: true, protected_tweets: false,
+      hide_counts: false, language: "ru", rank: "", timezone: "UTC+1", pinned_post: "", last_login: "" },
+    posts: [], likes: [], bookmarks: [], reposts: [], follows: [], muted: [], blocked: [], deleted: [], pinned: [], banned: [],
+    logs: [], stats: { visits: 0, actions: 0, posts: 0, likes: 0, follows: 0 },
+    flags: { slow_mode: false, read_only: false, maintenance: false, verified_only: false, reg_date: false, age_gate: 0,
+      auto_translate: true, show_ads: true, show_grok: true, show_trends: true, show_suggestions: true, show_news: true },
+    announcement: { text: "", enabled: false }
+  };
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function merge(dst, src) {
+    for (var k in src) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === "object" && !Array.isArray(dst[k])) merge(dst[k], src[k]);
+      else dst[k] = src[k];
+    }
+    return dst;
+  }
+  function defaults() { return merge(clone(DEFAULT), clone(window.__XC_ADMIN_DEFAULT || {})); }
+  function load() {
+    var base = defaults();
+    try {
+      var raw = localStorage.getItem(KEY) || localStorage.getItem("xc_admin_state");
+      if (raw) merge(base, JSON.parse(raw));
+    } catch (e) {}
+    return base;
+  }
+  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function log(st, text) {
+    var d = new Date();
+    var t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+    st.logs = st.logs || [];
+    st.logs.unshift({ t: t, text: text });
+    st.logs = st.logs.slice(0, 80);
+    st.stats = st.stats || {};
+    st.stats.actions = (st.stats.actions || 0) + 1;
+  }
+  function handle(st, data) {
+    var act = data.action, p = st.profile, res = { ok: true };
+    if (act === "set_profile") { var f = data.fields || {}; for (var k in f) { if (k in p) p[k] = f[k]; } log(st, "профиль обновлён: " + Object.keys(f).join(", ")); }
+    else if (act === "toggle_verified") { p.verified = !p.verified; p.affiliate = p.verified ? (data.affiliate || "") : ""; p.gold = p.gold && p.verified; log(st, "галочка: " + (p.verified ? "вкл" : "выкл")); }
+    else if (act === "toggle_gold") { p.gold = !p.gold; p.verified = p.verified || p.gold; log(st, "золотая галочка: " + (p.gold ? "вкл" : "выкл")); }
+    else if (act === "toggle_premium") { p.premium = !p.premium; log(st, "премиум: " + (p.premium ? "вкл" : "выкл")); }
+    else if (act === "toggle_premium_plus") { p.premium_plus = !p.premium_plus; p.premium = p.premium_plus || p.premium; log(st, "премиум+: " + (p.premium_plus ? "вкл" : "выкл")); }
+    else if (act === "toggle_org") { p.verified_org = !p.verified_org; p.verified = p.verified || p.verified_org; log(st, "организация: " + (p.verified_org ? "вкл" : "выкл")); }
+    else if (act === "toggle_protected") { p.protected = !p.protected; log(st, "закрытый аккаунт: " + (p.protected ? "вкл" : "выкл")); }
+    else if (act === "toggle_locked") { p.locked = !p.locked; log(st, "аккаунт заблокирован: " + (p.locked ? "да" : "нет")); }
+    else if (act === "set_theme") { p.theme = data.value || "light"; log(st, "тема: " + p.theme); }
+    else if (act === "set_accent") { p.accent = data.value || "blue"; log(st, "акцент: " + p.accent); }
+    else if (act === "set_font_scale") { p.font_scale = data.value || "normal"; log(st, "размер шрифта: " + p.font_scale); }
+    else if (act === "toggle_setting") {
+      var key = data.key;
+      if (key in p && typeof p[key] === "boolean") { p[key] = !p[key]; log(st, key + ": " + (p[key] ? "вкл" : "выкл")); }
+      else if (st.flags && key in st.flags) { st.flags[key] = !st.flags[key]; log(st, key + ": " + (st.flags[key] ? "вкл" : "выкл")); }
+    }
+    else if (act === "set_setting") { var sk = data.key; if (sk in p) p[sk] = data.value; else if (st.flags && sk in st.flags) st.flags[sk] = data.value; log(st, sk + " = " + data.value); }
+    else if (act === "set_stat") { var stk = data.key; if (stk === "followers" || stk === "following") { var n = parseInt(data.value, 10); if (!isNaN(n)) p[stk] = Math.max(0, n); log(st, stk + " = " + p[stk]); } }
+    else if (act === "add_post") {
+      var post = { id: "local-" + Math.random().toString(16).slice(2, 12), text: String(data.text || "").trim(), media: data.media || "", created: Date.now() / 1000, likes: 0, reposts: 0, replies: 0, pinned: !!data.pinned };
+      if (post.text || post.media) { st.posts.unshift(post); st.stats.posts = (st.stats.posts || 0) + 1; if (post.pinned) st.pinned.push(post.id); log(st, "создан пост: " + post.text.slice(0, 40)); }
+    }
+    else if (act === "delete_post") { st.posts = st.posts.filter(function (x) { return x.id !== data.id; }); log(st, "пост удалён: " + data.id); }
+    else if (act === "pin_post") {
+      var i = st.pinned.indexOf(data.id);
+      if (i >= 0) st.pinned.splice(i, 1); else st.pinned.push(data.id);
+      st.posts.forEach(function (x) { if (x.id === data.id) x.pinned = st.pinned.indexOf(x.id) >= 0; });
+      log(st, "закреп: " + data.id);
+    }
+    else if (act === "toggle_like") { var li = st.likes.indexOf(data.id); if (li >= 0) st.likes.splice(li, 1); else { st.likes.push(data.id); st.stats.likes = (st.stats.likes || 0) + 1; } log(st, "лайк: " + data.id); }
+    else if (act === "toggle_bookmark") { var bi = st.bookmarks.indexOf(data.id); if (bi >= 0) st.bookmarks.splice(bi, 1); else st.bookmarks.push(data.id); log(st, "закладка: " + data.id); }
+    else if (act === "toggle_follow") { var fi = st.follows.indexOf(data.handle); if (fi >= 0) st.follows.splice(fi, 1); else { st.follows.push(data.handle); st.stats.follows = (st.stats.follows || 0) + 1; } log(st, "подписка: " + data.handle); }
+    else if (act === "toggle_mute") { var mi = st.muted.indexOf(data.handle); if (mi >= 0) st.muted.splice(mi, 1); else st.muted.push(data.handle); log(st, "мьют: " + data.handle); }
+    else if (act === "toggle_block") { var bki = st.blocked.indexOf(data.handle); if (bki >= 0) st.blocked.splice(bki, 1); else st.blocked.push(data.handle); log(st, "блок: " + data.handle); }
+    else if (act === "clear_feed") { st.deleted = Array.isArray(data.ids) ? data.ids.slice() : []; log(st, "очистка ленты: " + st.deleted.length); }
+    else if (act === "set_announcement") { st.announcement = { text: data.text || "", enabled: !!data.enabled }; log(st, "объявление: " + String(st.announcement.text).slice(0, 40)); }
+    else if (act === "import_state") { var imp = data.state || {}; st = merge(defaults(), imp); log(st, "импорт состояния"); }
+    else if (act === "reset" || act === "reset_pure") { st = defaults(); if (act === "reset") log(st, "сброс состояния — всё по умолчанию"); }
+    else { log(st, "действие: " + act); }
+    save(st);
+    res.state = st;
+    window.dispatchEvent(new Event("xc-admin-change"));
+    return Promise.resolve(res);
+  }
+  function json(data) {
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); }, text: function () { return Promise.resolve(JSON.stringify(data)); } });
+  }
+  window.fetch = function (url, opts) {
+    var u = String(url == null ? "" : url);
+    if (u.indexOf("./api/local") !== 0 && u.indexOf("api/local") !== 0 && u.indexOf("/api/local") !== 0) return window.__xcRealFetch(url, opts);
+    var body = null;
+    try { body = JSON.parse((opts && opts.body) || "{}"); } catch (e) { body = {}; }
+    if (body && body.action) return handle(load(), body);
+    return json(load());
+  };
+  var XHR = window.XMLHttpRequest;
+  if (XHR) {
+    var origOpen = XHR.prototype.open, origSend = XHR.prototype.send;
+    XHR.prototype.open = function (method, url) { this.__xcAdmin = /(^|\/)api\/local(\.json)?$/.test(String(url || "")); return origOpen.apply(this, arguments); };
+    XHR.prototype.send = function (body) {
+      if (!this.__xcAdmin) return origSend.apply(this, arguments);
+      var xhr = this, data = null;
+      try { data = JSON.parse(body || "{}"); } catch (e) { data = {}; }
+      var p = (data && data.action) ? handle(load(), data) : json(load());
+      p.then(function (res) {
+        try {
+          Object.defineProperty(xhr, "readyState", { value: 4 }); Object.defineProperty(xhr, "status", { value: 200 });
+          Object.defineProperty(xhr, "responseText", { value: JSON.stringify(res) }); Object.defineProperty(xhr, "response", { value: JSON.stringify(res) });
+        } catch (e) {}
+        try { xhr.onreadystatechange && xhr.onreadystatechange(); } catch (e) {}
+        try { xhr.onload && xhr.onload(); } catch (e) {}
+      });
+      return undefined;
+    };
+  }
+  // load the original admin panel code from a static file (works on file:// and any sub-path)
+  try {
+    var x = new XHR();
+    origOpen.call(x, "GET", SRC, true);
+    origSend.call(x);
+    x.onload = function () {
+      var code = x.responseText || "";
+      if (code) { try { (new Function(code))(); } catch (e) { console.error("xc admin:", e); } }
+    };
+    x.onerror = function () { console.error("xc admin: can't load " + SRC); };
+  } catch (e) { console.error("xc admin loader:", e); }
+})();
+</script>
 
+<script src="assets/x/admin.js"></script>
 </body>
 </html>
