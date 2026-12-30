@@ -13,9 +13,9 @@
 
   function feedFile(mode) {
     var m = mode || PAGE_MODE || "foryou";
-    if (m === "following") return "api/feed_following.json";
-    if (m === "top") return "api/feed_top.json";
-    return "api/feed_foryou.json";
+    if (m === "following") return "./api/feed_following.json";
+    if (m === "top") return "./api/feed_top.json";
+    return "./api/feed_foryou.json";
   }
   function emptyFeed(mode) {
     return { ok: true, items: [], hasMore: false, mode: mode || "foryou", tr: "ru", static: true };
@@ -30,16 +30,15 @@
 
   // ---- /api/* on a static host ---------------------------------------------------------------
   window.fetch = function (url, opts) {
-    if (typeof url === "string" && url.indexOf("/api/") === 0) url = url.slice(1);
-    if (typeof url !== "string" || url.indexOf("api/") !== 0) return realFetch(url, opts);
+    if (typeof url !== "string" || url.indexOf("/api/") !== 0) return realFetch(url, opts);
     var u = url.split("?")[0];
-    if (u === "api/feed") {
+    if (u === "/api/feed") {
       var m = (url.match(/[?&]mode=([a-z]+)/) || [])[1] || PAGE_MODE || "foryou";
       var pg = parseInt((url.match(/[?&]page=(\d+)/) || [])[1] || "0", 10);
       if (pg > 0) return j(emptyFeed(m));
       return realFetch(feedFile(m)).then(function (r) { return r.ok ? r : j(emptyFeed(m)); });
     }
-    if (u === "api/media") {
+    if (u === "/api/media") {
       var mm = url.match(/[?&]u=([^&]+)/);
       if (mm) {
         var target = decodeURIComponent(mm[1]);
@@ -49,7 +48,7 @@
       }
       return j({ ok: false, static: true });
     }
-    if (u === "api/local") return j({ ok: true, static: true });
+    if (u === "/api/local") return j({ ok: true, static: true });
     return j({ ok: true, static: true });
   };
 
@@ -60,7 +59,7 @@
   function fixLinks() {
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       var h = a.getAttribute("href");
-      if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("assets/") === 0 || h.indexOf("/assets/") === 0 || h.indexOf("/status/") === 0 || h.indexOf("/i/article") === 0) return;
+      if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("/assets/") === 0 || h.indexOf("/status/") === 0 || h.indexOf("/i/article") === 0) return;
       var p = h, q = "", k = h.indexOf("?");
       if (k >= 0) { p = h.slice(0, k); q = h.slice(k); }
       if (MAP[p]) a.setAttribute("href", MAP[p] + q);
