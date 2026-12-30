@@ -1,4 +1,9 @@
-// Local clone runtime: scroll fix + route fallback for links that have no static page in this build.
+// Local clone runtime: scroll fix + route safety net.
+// Snapshot links like /i/chat, /i/grok, /<handle>/status/<id> only exist on the Python server.
+// On GitHub Pages they 404 (or the host's SPA fallback shows a README page in /i/), so every
+// absolute path that has no static page in this build is mapped back into the build.
+// Capture phase + document level = runs before the app's own handlers; links the app really
+// implements (chat, grok, premium...) cancel the event themselves, so we only act when nobody did.
 (function () {
   function scrollFix() {
     try {
@@ -18,26 +23,32 @@
   }
   window.__xcScrollFix = scrollFix;
 
-  // Snapshot links like /i/chat, /i/grok, /settings/account, /<handle>/status/<id> only exist on the
-  // Python server. On GitHub Pages they 404 (or the host's SPA fallback shows a README page), so keep
-  // the user inside the static build: known pages -> relative html, everything else -> home.
   var PAGES = { "/home": "index.html", "/": "index.html", "/explore": "explore.html", "/notifications": "notifications.html",
                 "/zyxteam1": "profile.html", "/login": "login.html", "/admin": "admin.html", "/i/admin": "admin.html",
                 "/settings": "settings.html", "/i/settings": "settings.html", "/index.html": "index.html" };
-  // these sidebar entries are buttons in the build already (initNav handles them) - don't touch them
-  var BUTTONS = { "/i/chat": 1, "/i/grok": 1, "/i/history": 1, "/i/calls": 1, "/i/premium_sign_up": 1, "/compose/articles": 1,
-                  "/compose/post": 1, "/i/jf/creators/studio": 1, "/i/keyboard_shortcuts": 1, "/i/connect_people": 1 };
-  function route(h) {
-    if (!h) return null;
-    var s = String(h);
+  // paths the app implements itself as in-page buttons (initNav / installViewerLinks); if the app
+  // handler did not cancel the click for some reason, fall back to home instead of 404.
+  var HANDLED = { "/i/chat": 1, "/i/grok": 1, "/i/history": 1, "/i/calls": 1, "/i/premium_sign_up": 1, "/compose/articles": 1,
+                  "/compose/post": 1, "/i/jf/creators/studio": 1 };
+
+  function pathOf(s) { return String(s || "").split("?")[0].split("#")[0]; }
+
+  function target(h) {
+    var s = String(h || "");
     if (s.charAt(0) !== "/" || s.indexOf("//") === 0 || s.indexOf("/assets/") === 0 || s.indexOf("/sim-hub") === 0 || s.indexOf("/i/article") === 0) return null;
-    var p = s.split("?")[0].split("#")[0];
-    if (PAGES[p]) return PAGES[p] + s.slice(p.length);
-    if (BUTTONS[p]) return null;
-    // profile / status / other snapshot paths -> stay in the build (no static status pages)
+    var p = pathOf(s);
+    if (PAGES[p]) return PAGES[p];
+    if (HANDLED[p]) return "index.html";
+    // /i/keyboard_shortcuts, /i/connect_people, profiles, statuses, search... -> home
     return "index.html";
   }
-  window.__xcRoute = route;
+  window.__xcRoute = function (h) {
+    var s = String(h || "");
+    var p = pathOf(s);
+    if (PAGES[p]) return PAGES[p] + s.slice(p.length);
+    if (s.charAt(0) !== "/" || s.indexOf("//") === 0 || s.indexOf("/assets/") === 0 || s.indexOf("/sim-hub") === 0) return null;
+    return "index.html";
+  };
 
   function fixLinks() {
     try {
@@ -45,8 +56,10 @@
       Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
         var h = a.getAttribute("href");
         if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("/assets/") === 0) return;
-        var r = route(h);
-        if (r && r !== h) { a.setAttribute("href", r); n++; }
+        var p = pathOf(h);
+        if (HANDLED[p]) return;                      // leave clickable for the app
+        if (PAGES[p]) { a.setAttribute("href", PAGES[p] + h.slice(p.length)); n++; }
+        else { a.setAttribute("href", "index.html"); n++; }
       });
       return n;
     } catch (e) { return 0; }
@@ -72,17 +85,24 @@
       setTimeout(fixLinks, 3000);
       setTimeout(fixLinks, 6000);
     } catch (e) {}
-    // last line of defence: a click on an absolute link that has no page here -> navigate inside the build
+    // Safety net (capture, document level -> fires before the app's handler):
+    // the app's own handler canceling the event (preventDefault) means it handled the link.
     try {
       document.addEventListener("click", function (ev) {
+        if (ev.button !== 0 && ev.button !== undefined) return;
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-        if (!a) return;
+        if (!a || a.target === "_blank") return;
         var h = a.getAttribute("href");
         if (!h || h.charAt(0) !== "/" || h.indexOf("//") === 0 || h.indexOf("/assets/") === 0) return;
-        var p = h.split("?")[0].split("#")[0];
-        if (BUTTONS[p]) return;
-        var r = route(h);
-        if (r && r !== h) { ev.preventDefault(); window.location.href = r; }
+        var p = pathOf(h);
+        var to = (PAGES[p] ? PAGES[p] : (HANDLED[p] ? "index.html" : "index.html"));
+        var orig = a.getAttribute("href");
+        if (!HANDLED[p]) { ev.preventDefault(); window.location.href = to; return; }
+        // handled path: give the app's handler a tick to cancel; if it didn't, navigate home ourselves
+        setTimeout(function () {
+          if (!ev.defaultPrevented) { ev.preventDefault(); window.location.href = to; }
+        }, 0);
       }, true);
     } catch (e) {}
   }
