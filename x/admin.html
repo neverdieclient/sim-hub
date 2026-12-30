@@ -227,6 +227,8 @@
   if (window.__xcAdminStatic) return;
   window.__xcAdminStatic = true;
   var KEY = "xc_admin_state_v1";
+  var realFetch = window.fetch.bind(window);
+  window.__xcRealFetch = realFetch;
   var SRC = "./assets/x/admin.js";
   var DEFAULT = {
     profile: { name: "zyx-team", handle: "zyxteam1", bio: "", location: "Стокгольм, Швеция", website: "", avatar: "", banner: "",
@@ -319,7 +321,7 @@
   }
   window.fetch = function (url, opts) {
     var u = String(url == null ? "" : url);
-    if (u.indexOf("./api/local") !== 0 && u.indexOf("api/local") !== 0 && u.indexOf("/api/local") !== 0) return window.__xcRealFetch(url, opts);
+    if (u.indexOf("./api/local") !== 0 && u.indexOf("api/local") !== 0 && u.indexOf("/api/local") !== 0) return realFetch(url, opts);
     var body = null;
     try { body = JSON.parse((opts && opts.body) || "{}"); } catch (e) { body = {}; }
     if (body && body.action) return handle(load(), body);
