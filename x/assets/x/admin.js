@@ -24,7 +24,7 @@
 
   // ---------------------------------------------------------------- tabs
   var TABS = [
-    ["overview", "📊 Обзор"], ["profile", "👤 Профиль"], ["badges", "✅ Галочки и ранги"], ["content", "✍️ Контент"],
+    ["overview", "📊 Обзор"], ["profile", "👤 Профиль"], ["badges", "✅ Галочки и ранги"], ["auto", "🤖 Автолайки и аудитория"], ["content", "✍️ Контент"],
     ["theme", "🎨 Оформление"], ["settings", "⚙️ Настройки"], ["moderation", "🛡️ Модерация"], ["tools", "🧰 Инструменты"],
   ];
 
@@ -95,6 +95,29 @@
           '<div class="row" style="margin-bottom:12px"><input type="file" id="up-banner" accept="image/*"><button class="btn sm ghost" id="clr-banner">Сбросить</button></div>' +
           fld("joined", "Дата регистрации (текст)", p.joined) + fld("birth", "Дата рождения (текст)", p.birth) +
           '<div class="row"><button class="btn" id="btn-save-profile2">Сохранить</button></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+
+  function panelAuto() {
+    var p = state.profile || {};
+    var on = p.auto_likes !== false;
+    var mn = p.auto_likes_min != null ? p.auto_likes_min : 30000;
+    var mx = p.auto_likes_max != null ? p.auto_likes_max : 2000000;
+    return '<h2>Автолайки и аудитория</h2><p class="sub">Лайки, которые автоматически начисляются вашим постам при публикации, и подписчики.</p>' +
+      '<div class="split">' +
+        '<div class="card"><h3>Автолайки</h3>' +
+          '<div class="tog"><div><b>Включить автолайки</b><small>каждый новый пост получает случайное число лайков</small></div><button class="sw ' + (on ? "on" : "") + '" data-autolikes="toggle"></button></div>' +
+          '<div class="row"><label class="fld" style="width:48%"><span>Минимум</span><input type="number" id="al-min" value="' + esc(mn) + '" min="0" step="1000"></label>' +
+          '<label class="fld" style="width:48%"><span>Максимум</span><input type="number" id="al-max" value="' + esc(mx) + '" min="0" step="1000"></label></div>' +
+          '<div class="row"><button class="btn" id="al-save">Сохранить</button>' +
+          '<span style="color:#8b98a5;font-size:12px">Сейчас: ' + (on ? "вкл" : "выкл") + ', ' + esc(mn) + ' – ' + esc(mx) + '</span></div>' +
+        '</div>' +
+        '<div class="card"><h3>Подписчики</h3>' +
+          '<div class="row"><label class="fld" style="width:180px"><span>Подписчиков</span><input type="number" id="al-followers" value="' + esc(p.followers || 0) + '" min="0"></label>' +
+          '<button class="btn" id="al-followers-save">Применить</button></div>' +
+          '<small style="color:#8b98a5">Число подписчиков в профиле (показывается на странице профиля).</small>' +
         '</div>' +
       '</div>';
   }
@@ -240,6 +263,7 @@
     if (tab === "overview") v.innerHTML = panelOverview();
     else if (tab === "profile") v.innerHTML = panelProfile();
     else if (tab === "badges") v.innerHTML = panelBadges();
+    else if (tab === "auto") v.innerHTML = panelAuto();
     else if (tab === "content") v.innerHTML = panelContent();
     else if (tab === "theme") v.innerHTML = panelTheme();
     else if (tab === "settings") v.innerHTML = panelSettings();
@@ -296,6 +320,12 @@
     bindUpload("#up-banner", "banner");
     q("#clr-avatar", function () { call("set_profile", { fields: { avatar: "" } }); });
     q("#clr-banner", function () { call("set_profile", { fields: { banner: "" } }); });
+    var alTog = $$("[data-autolikes]");
+    alTog.forEach(function (b) { b.addEventListener("click", function () { call("set_profile", { fields: { auto_likes: !(state.profile.auto_likes !== false) } }); }); });
+    var alSave = $("#al-save");
+    if (alSave) alSave.addEventListener("click", function () { call("set_profile", { fields: { auto_likes: true, auto_likes_min: +($("#al-min").value || 0), auto_likes_max: +($("#al-max").value || 0) } }, "Автолайки сохранены"); });
+    var alFl = $("#al-followers-save");
+    if (alFl) alFl.addEventListener("click", function () { call("set_stat", { key: "followers", value: $("#al-followers").value }, "Подписчики обновлены"); });
     // quick actions on overview
     $$("[data-quick]").forEach(function (b) { b.addEventListener("click", function () {
       var k = b.dataset.quick;
