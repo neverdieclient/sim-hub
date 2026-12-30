@@ -318,7 +318,10 @@
     return Promise.resolve(res);
   }
   function json(data) {
-    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); }, text: function () { return Promise.resolve(JSON.stringify(data)); } });
+    var r = Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); }, text: function () { return Promise.resolve(JSON.stringify(data)); } });
+    r.json = function () { return Promise.resolve(data); };
+    r.text = function () { return Promise.resolve(JSON.stringify(data)); };
+    return r;
   }
   window.fetch = function (url, opts) {
     var u = String(url == null ? "" : url);
